@@ -9,6 +9,7 @@
   config = lib.mkIf config.my.modules.hyprland.enable {
     home.packages = [
       pkgs.hyprshutdown
+      pkgs.brightnessctl
     ];
 
     wayland.windowManager.hyprland = {
