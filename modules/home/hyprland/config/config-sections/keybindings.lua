@@ -83,9 +83,9 @@ hl.bind(mainMod .. " + SHIFT + apostrophe", hl.dsp.window.move({ workspace = "em
 -- Example special workspace (scratchpad)
 for _, letter in ipairs({ "W", "S", "A" }) do
 	hl.bind(mainMod .. " + " .. letter, hl.dsp.workspace.toggle_special(letter))
-	hl.bind(mainMod .. " + SHIFT + " .. letter, hl.dsp.window.move({ workspace = "special:" .. letter }))
+	hl.bind(mainMod .. " + SHIFT + " .. letter, hl.dsp.window.move({ workspace = "special:" .. letter, follow = false }))
 end
-hl.bind(mainMod .. "+UP", hl.dsp.window.move({ workspace = "special:A" }))
+hl.bind(mainMod .. "+UP", hl.dsp.window.move({ workspace = "special:A", follow = false }))
 hl.bind(mainMod .. "+DOWN", hl.dsp.window.move({ workspace = "+0" }))
 
 -- Scroll through existing workspaces with mainMod + scroll
@@ -105,7 +105,8 @@ hl.bind("XF86AudioMute", hl.dsp.exec_cmd(noctalia .. "volume-mute"), { locked = 
 local brightness = 'brightnessctl -c backlight -e3 --min-value=1 -m set '
 local brightnessOsd = ' | cut -d, -f4 | xargs -r noctalia msg brightness-osd'
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(brightness .. "5%+" .. brightnessOsd), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(brightness .. "5%-" .. brightnessOsd), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(brightness .. "5%-" .. brightnessOsd),
+	{ locked = true, repeating = true })
 
 -- Requires playerctl
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd(noctalia .. "media next"), { locked = true })
@@ -176,7 +177,7 @@ hl.bind("CTRL + ESCAPE", hl.dsp.exec_cmd(noctalia .. "panel-toggle control-cente
 hl.bind(mainMod .. " + BACKSLASH", hl.dsp.exec_cmd(noctalia .. "bar-toggle"))
 
 hl.on("input.keyboard.key", function(keycode, _, state)
-	if keycode ~= 133 then return end  -- Left Super
+	if keycode ~= 133 then return end -- Left Super
 
 	if state == 1 then
 		hl.exec_cmd(noctalia .. "bar-layer-set overlay")
