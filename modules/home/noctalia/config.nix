@@ -16,7 +16,7 @@ let
       "enable_power_sounds" = true;
       "enable_screenshot_sounds" = true;
       "enable_sounds" = true;
-      "enable_volume_sounds" = true;
+      "enable_volume_sounds" = false;
       "sound_theme" = "freedesktop";
       "sound_volume" = 0.5;
       "spectrum_frame_rate" = 60;
