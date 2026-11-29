@@ -1,6 +1,10 @@
 return {
-	'MeanderingProgrammer/render-markdown.nvim',
+	"MeanderingProgrammer/render-markdown.nvim",
 	ft = { "markdown" },
-	dependencies = { 'nvim-tree/nvim-web-devicons' },
+	event = { "LspAttach" },
+	dependencies = {
+		"nvim-treesitter/nvim-treesitter",
+		"nvim-tree/nvim-web-devicons",
+	},
 	opts = {},
 }
