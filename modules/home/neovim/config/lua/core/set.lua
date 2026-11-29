@@ -4,6 +4,8 @@ vim.opt.cursorline = true
 vim.opt.scrolloff = 5
 vim.opt.showmode = false
 vim.opt.signcolumn = "yes"
+vim.opt.winborder = "rounded"
+
 vim.opt.list = true
 vim.opt.listchars = {
 	tab = '» ',
@@ -37,7 +39,6 @@ vim.opt.foldmethod = "expr"
 vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 vim.opt.foldlevel = 99
 vim.opt.foldcolumn = "1"
-
 vim.g.vimtex_fold_enabled = 1
 vim.opt.conceallevel = 2
 
