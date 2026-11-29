@@ -18,6 +18,7 @@ return {
 				{ pattern = "format", icon = "󰉼", color = "cyan" },
 				{ pattern = "theme", icon = "󰏘", color = "purple" },
 				{ pattern = "zen", icon = "󰖔", color = "cyan" },
+				{ pattern = "diagnostics", icon = "󰒡", color = "yellow" },
 
 				-- Generic fallback instead of plugin icons
 				{ pattern = ".", icon = "", color = "grey" },
@@ -33,6 +34,7 @@ return {
 			{ "<leader>l", group = "LSP", icon = "󰒋 " },
 			{ "<leader>s", group = "Sessions", icon = " " },
 			{ "<leader>R", group = "ESP32", icon = "󰍛 " },
+			{ "<leader>x", group = "Diagnostics", icon = "󰒡 " },
 		},
 	},
 	keys = {
