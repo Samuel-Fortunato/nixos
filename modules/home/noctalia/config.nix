@@ -40,6 +40,22 @@ let
         "capsule_group" = [
           {
             "accordion" = false;
+            "accordion_direction" = "end";
+            "border_width" = 1.0;
+            "enabled" = true;
+            "fill" = "surface_container";
+            "id" = "workspace-group";
+            "members" = [
+              "workspaces"
+              "workspace-separator"
+              "special-workspaces"
+            ];
+            "opacity" = 0.0;
+            "padding" = 0.0;
+            "widget_spacing" = 0;
+          }
+          {
+            "accordion" = false;
             "accordion_direction" = "start";
             "border" = "outline_variant";
             "border_width" = 1.0;
@@ -116,10 +132,8 @@ let
         "smart_auto_hide" = false;
         "start" = [
           "cat"
-          "control-center"
           "recorder"
-          "spacer"
-          "workspaces"
+          "group:workspace-group"
         ];
         "thickness" = 40;
         "widget_spacing" = 10;
@@ -686,6 +700,7 @@ let
         "noctalia/screen_recorder"
         "umedbazarov/crashes"
         "noctalia/bongocat"
+        "jamesfeeder/special-workspaces"
       ];
       "source" = [
         {
@@ -1088,7 +1103,7 @@ let
         "type" = "clock";
       };
       "control-center" = {
-        "enabled" = false;
+        "enabled" = true;
         "type" = "control-center";
       };
       "cpu" = {
@@ -1157,9 +1172,14 @@ let
         "type" = "noctalia/screen_recorder:recorder";
       };
       "spacer" = {
-        "enabled" = false;
         "interactive" = false;
         "type" = "spacer";
+      };
+      "special-workspaces" = {
+        "capsule_min_width" = 0;
+        "capsule_padding" = 2;
+        "inactive_style" = "ghost";
+        "type" = "jamesfeeder/special-workspaces:special-workspaces";
       };
       "taskbar" = {
         "colorize_icons" = false;
@@ -1176,6 +1196,12 @@ let
       "volume" = {
         "font_scale" = 0.8;
         "type" = "volume";
+      };
+      "workspace-separator" = {
+        "capsule" = false;
+        "show_tooltip" = false;
+        "text" = "──";
+        "type" = "text";
       };
       "workspaces" = {
         "active_pill_size" = 2.0;
