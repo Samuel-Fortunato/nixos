@@ -9,7 +9,8 @@ return {
 	},
 	opts = {
 		idf_cmd = {
-			"idf.py",
+			"bash",
+			vim.fn.stdpath("config") .. "/scripts/esp32-idf.sh",
 			"-D",
 			"_CMAKE_TOOLCHAIN_PREFIX=riscv32-esp-elf-",
 		},
