@@ -1009,8 +1009,6 @@ let
       "templates" = {
         "builtin_ids" = [
           "btop"
-          "gtk3"
-          "gtk4"
           "hyprland"
           "kitty"
         ];
@@ -1023,6 +1021,21 @@ let
         "enable_builtin_templates" = true;
         "enable_community_templates" = true;
         "user" = {
+          "gtk4_live" = {
+            "enabled" = true;
+            "input_path" = "~/.config/noctalia/templates/gtk4-live.css";
+            "output_path" = [ "~/.config/gtk-4.0/noctalia-live.css" ];
+            "index" = 90;
+            "hook_async" = false;
+          };
+          "gtk3_live" = {
+            "enabled" = true;
+            "input_path" = "~/.config/noctalia/templates/gtk3-live.css";
+            "output_path" = [ "~/.config/gtk-3.0/noctalia-live.css" ];
+            "index" = 100;
+            "hook_async" = false;
+            "post_hook" = "$HOME/.nix-profile/bin/noctalia-gtk-live {{ mode }}";
+          };
           "nvim_base16" = {
             "compare_to" = "";
             "enabled" = false;

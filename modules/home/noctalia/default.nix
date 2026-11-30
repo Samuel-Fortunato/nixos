@@ -25,6 +25,14 @@
     '' + lib.removePrefix "#!/usr/bin/env bash\n" (builtins.readFile ./accept-settings.sh);
   };
 
+  gtkLive = pkgs.writeShellApplication {
+    name = "noctalia-gtk-live";
+    runtimeInputs = [pkgs.dconf];
+    text = ''
+      exec ${pkgs.python3}/bin/python3 ${./gtk-live.py} ${pkgs.adw-gtk3} "$@"
+    '';
+  };
+
   uuctl-noctalia = pkgs.writeShellScriptBin "uuctl" ''
     exec ${pkgs.uwsm}/bin/uuctl "$@" noctalia dmenu -p
   '';
@@ -60,9 +68,16 @@ in {
       settings = noctaliaSettings;
     };
 
+    # Reuse the shipped palette templates, but apply GTK3 as a reloadable named theme.
+    xdg.configFile."noctalia/templates/gtk3-live.css".source =
+      "${config.programs.noctalia.package}/share/noctalia/assets/templates/gtk/gtk3.css";
+    xdg.configFile."noctalia/templates/gtk4-live.css".source =
+      "${config.programs.noctalia.package}/share/noctalia/assets/templates/gtk/gtk4.css";
+
     home.packages = with pkgs; [
       # apply noctalia GUI settings
       noctaliaAccept
+      gtkLive
 
       # uuctl via noctalia menu
       uuctl-noctalia
