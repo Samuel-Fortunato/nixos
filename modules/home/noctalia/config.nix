@@ -150,7 +150,7 @@ let
       "connection_notifications" = true;
     };
     "brightness" = {
-      "enable_ddcutil" = false;
+      "enable_ddcutil" = true;
       "enable_scheduled_brightness" = false;
       "ignore_mmids" = [];
       "minimum_brightness" = 0.01;
@@ -643,7 +643,7 @@ let
       "hide_delay_ms" = 1400;
       "kinds" = {
         "bluetooth" = true;
-        "brightness" = true;
+        "brightness" = false;
         "caffeine" = true;
         "custom" = true;
         "dnd" = true;
