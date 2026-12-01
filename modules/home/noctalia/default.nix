@@ -73,6 +73,8 @@ in {
       "${config.programs.noctalia.package}/share/noctalia/assets/templates/gtk/gtk3.css";
     xdg.configFile."noctalia/templates/gtk4-live.css".source =
       "${config.programs.noctalia.package}/share/noctalia/assets/templates/gtk/gtk4.css";
+    xdg.configFile."noctalia/templates/hyprland-live.lua".source =
+      "${config.programs.noctalia.package}/share/noctalia/assets/templates/hyprland/hyprland.lua";
 
     home.packages = with pkgs; [
       # apply noctalia GUI settings

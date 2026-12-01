@@ -1012,7 +1012,6 @@ let
       "templates" = {
         "builtin_ids" = [
           "btop"
-          "hyprland"
           "kitty"
         ];
         "community_ids" = [

@@ -10,11 +10,18 @@ require("config-sections.keybindings")
 require("config-sections.windows-and-workspaces")
 
 
--- For Noctalia color templates
-local ok, noctalia = pcall(function()
-  return require("noctalia")
-end)
-
-if ok then
-  noctalia.apply_theme()
+-- Apply the generated Noctalia palette without adding it to the config watcher.
+-- Wallpaper changes update the same palette via hyprctl eval, not a full reload.
+local configHome = os.getenv("XDG_CONFIG_HOME") or os.getenv("HOME") .. "/.config"
+local palettePath = configHome .. "/noctalia/hyprland-live.lua"
+local paletteFile = io.open(palettePath, "r")
+if paletteFile then
+  local source = paletteFile:read("*a")
+  paletteFile:close()
+  local ok, palette = pcall(function()
+    return assert(load(source, "@" .. palettePath))()
+  end)
+  if ok then
+    palette.apply_theme()
+  end
 end
