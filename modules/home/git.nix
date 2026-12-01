@@ -1,4 +1,8 @@
-{ config, lib, ... }: {
+{
+  config,
+  lib,
+  ...
+}: {
   options.my.modules.git.enable = lib.mkEnableOption "Git configuration";
 
   config = lib.mkIf config.my.modules.git.enable {
@@ -9,6 +13,8 @@
         settings = {
           user.name = "Samuel-Fortunato";
           user.email = "samff2006@gmail.com";
+
+          push.useForceIfIncludes = true;
         };
       };
 
