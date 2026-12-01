@@ -1052,6 +1052,20 @@ let
             "post_hook" = "";
             "pre_hook" = "";
           };
+          "hyprland_live" = {
+            "compare_to" = "";
+            "enabled" = true;
+            "hook_async" = false;
+            "index" = 80;
+            "input_path" = "~/.config/noctalia/templates/hyprland-live.lua";
+            "output_path" = [
+              "~/.config/noctalia/hyprland-live.lua"
+            ];
+            "output_path_dynamic" = "";
+            "post_action" = "";
+            "post_hook" = "hyprctl eval 'local p = (os.getenv(\"XDG_CONFIG_HOME\") or os.getenv(\"HOME\") .. \"/.config\") .. \"/noctalia/hyprland-live.lua\"; local f = assert(io.open(p, \"r\")); local s = f:read(\"*a\"); f:close(); assert(load(s, \"@\" .. p))().apply_theme()'";
+            "pre_hook" = "";
+          };
           "nvim_base16" = {
             "compare_to" = "";
             "enabled" = false;
@@ -1235,6 +1249,9 @@ let
       "workspaces" = {
         "active_pill_size" = 2.0;
         "colorize_icons" = false;
+        "monitors" = [
+          "*"
+        ];
         "type" = "workspaces";
       };
     };
