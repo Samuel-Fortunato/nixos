@@ -100,6 +100,24 @@ in {
 
     home.file.".local/bin/noctalia-caffeine-lock".source = "${noctaliaCaffeineLock}/bin/noctalia-caffeine-lock";
 
+    # Home Manager resets formerly managed dconf keys during migration.
+    # Reapply the cached palette even when Noctalia has no new colors to render.
+    home.activation.noctaliaGtkRestore = lib.hm.dag.entryAfter ["dconfSettings"] ''
+      configDir="''${XDG_CONFIG_HOME:-$HOME/.config}"
+      if [ -n "''${DBUS_SESSION_BUS_ADDRESS:-}" ] && \
+         [ -f "$configDir/gtk-3.0/noctalia-live.css" ] && \
+         [ -f "$configDir/gtk-4.0/noctalia-live.css" ]; then
+        mode=${lib.escapeShellArg noctaliaSettings.theme.mode}
+        case "$(${pkgs.dconf}/bin/dconf read /org/gnome/desktop/interface/color-scheme)" in
+          "'prefer-dark'") mode=dark ;;
+          "'prefer-light'") mode=light ;;
+        esac
+        case "$mode" in
+          dark|light) run ${gtkLive}/bin/noctalia-gtk-live "$mode" ;;
+        esac
+      fi
+    '';
+
     home.activation.noctaliaSettingsRestore = lib.hm.dag.entryAfter ["linkGeneration"] ''
       stateDir="''${NOCTALIA_STATE_HOME:-''${XDG_STATE_HOME:-$HOME/.local/state}}/noctalia"
 
