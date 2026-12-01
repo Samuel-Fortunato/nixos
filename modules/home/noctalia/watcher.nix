@@ -14,14 +14,19 @@ let
     then config.programs.noctalia.package
     else pkgs.noctalia;
 
+  formatterConfig = pkgs.writeText "noctalia-alejandra.toml" ''
+    indentation = "TwoSpaces"
+  '';
+
   exporter = pkgs.writeShellApplication {
     name = "noctalia-settings-export";
-    runtimeInputs = [ pkgs.python3 pkgs.nix noctaliaPackage ];
+    runtimeInputs = [ pkgs.python3 pkgs.nix pkgs.alejandra noctaliaPackage ];
     text = ''
       exec python3 ${./export-settings.py} \
         "$HOME/.local/state/noctalia/settings.toml" \
         ${lib.escapeShellArg "${repoPath}/modules/home/noctalia/config.generated.nix"} \
-        ${lib.escapeShellArg monitorName}
+        ${lib.escapeShellArg monitorName} \
+        ${formatterConfig}
     '';
   };
 in
@@ -37,7 +42,7 @@ in
 
   config = lib.mkIf enabled {
     systemd.user.services.noctalia-settings-export = {
-      Unit.Description = "Export Noctalia GUI settings to config.nix";
+      Unit.Description = "Export Noctalia GUI settings to config.generated.nix";
       Service = {
         Type = "oneshot";
         ExecStart = "${exporter}/bin/noctalia-settings-export";
