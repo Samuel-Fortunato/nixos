@@ -109,12 +109,23 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(noctalia .. "volume-up 2"), { locked = true, repeating = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(noctalia .. "volume-down 2"), { locked = true, repeating = true })
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd(noctalia .. "volume-mute"), { locked = true })
+
 -- Exponential brightness steps with explicit Noctalia OSD.
 local brightness = 'brightnessctl -c backlight -e3 --min-value=1 -m set '
-local brightnessOsd = ' | cut -d, -f4 | xargs -r noctalia msg brightness-osd'
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(brightness .. "5%+" .. brightnessOsd), { locked = true, repeating = true })
+local brightnessOsd = [[
+ | cut -d, -f4 | jq -Rc '
+  rtrimstr("%") | tonumber | {
+    icon: (if . < 40 then "brightness-low" else "brightness-high" end),
+    value: "\(.)%",
+    progress: (. / 100)
+  }' | while IFS= read -r payload; do
+    noctalia msg osd-show "$payload"
+  done
+]]
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(brightness .. "5%+" .. brightnessOsd),
+    { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(brightness .. "5%-" .. brightnessOsd),
-	{ locked = true, repeating = true })
+    { locked = true, repeating = true })
 
 -- Requires playerctl
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd(noctalia .. "media next"), { locked = true })
