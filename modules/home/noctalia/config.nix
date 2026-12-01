@@ -64,6 +64,7 @@ let
             "id" = "g1";
             "members" = [
               "network"
+              "bluetooth"
               "volume"
             ];
             "opacity" = 1.0;
@@ -1130,6 +1131,11 @@ let
       "battery" = {
         "font_scale" = 0.8;
         "type" = "battery";
+      };
+      "bluetooth" = {
+        "hide_when_no_connected_device" = true;
+        "peek" = true;
+        "type" = "bluetooth";
       };
       "cat" = {
         "input_devices" = [
