@@ -8,6 +8,7 @@
   };
 
   my.modules = {
+    chrome.webTheme.enable = true;
     matlab.enable = true;
     codex.enable = true;
     mega-sync.enable = true;

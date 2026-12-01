@@ -1,0 +1,35 @@
+{ config, lib, pkgs, ... }:
+let
+  cfg = config.my.modules.chrome.webTheme;
+  # Chrome derives its unpacked extension ID from the public key.
+  extensionId = builtins.readFile ./extension-id.txt;
+  host = pkgs.writeShellScript "noctalia-web-theme-host" ''
+    exec ${pkgs.python3}/bin/python3 ${./native-host.py}
+  '';
+in {
+  options.my.modules.chrome.webTheme.enable =
+    lib.mkEnableOption "Noctalia website theming for Chrome";
+
+  config = lib.mkIf (cfg.enable && config.my.modules.chrome.enable && config.my.modules.noctalia.enable) {
+    # Chrome does not inject scripts whose symlinks resolve outside the
+    # unpacked extension root. Deploy real files at a stable path instead.
+    home.activation.noctaliaWebTheme = lib.hm.dag.entryAfter ["linkGeneration"] ''
+      target="''${XDG_CONFIG_HOME:-$HOME/.config}/noctalia-web-theme/extension"
+      run mkdir -p "$target/styles"
+      for file in manifest.json background.js content.js styles/google.css styles/whatsapp.css; do
+        if [ -L "$target/$file" ] || ! cmp -s "${./extension}/$file" "$target/$file"; then
+          run rm -f "$target/$file"
+          run install -m 0644 "${./extension}/$file" "$target/$file"
+        fi
+      done
+    '';
+    xdg.configFile."google-chrome/NativeMessagingHosts/local.noctalia.web_theme.json".text =
+      builtins.toJSON {
+        name = "local.noctalia.web_theme";
+        description = "Read-only Noctalia palette bridge";
+        path = "${host}";
+        type = "stdio";
+        allowed_origins = [ "chrome-extension://${lib.removeSuffix "\n" extensionId}/" ];
+      };
+  };
+}

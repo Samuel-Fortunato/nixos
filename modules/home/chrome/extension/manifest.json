@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "Noctalia Web Theme",
+  "version": "0.1.0",
+  "description": "Apply the local Noctalia palette to selected websites.",
+  "permissions": [
+    "nativeMessaging"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "styles/whatsapp.css"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://www.google.com/*",
+        "https://www.google.pt/*",
+        "https://google.com/*",
+        "https://google.pt/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "styles/google.css"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0KQ+/LJEAnCTeWvQD+FBr6rEhektUbO27jzrDiAFLBo0KIAm6CgQmsov61TAA2fOHTpoQr2W4Yx/P4ytTLsagAUeNVaDaI7rl8honJPRZigDfc5xRo9mReWSlyCHUgnOKl5GvSrvqT0NMDArS1l2spO/HsSn++VUdA1DSqCkw7JWMqDbOZ2Mts4PAQRD2vFcVPzUHGHACwHU6fbe7f7a+fmYeOcl7Z28QkwncHbA5N2ySgogWuLgdo6JRdOmjJu7y5cZmeEGiim8/aYP9v/9pcQadjA2gGmeWky3w5CmWsa02GO03cIVwSTzEUvJKZqTLpWJA5D0hyZwc4i2h1xEFQIDAQAB"
+}
