@@ -110,10 +110,12 @@ hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd(noctalia .. "volume-up 2"), { lo
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd(noctalia .. "volume-down 2"), { locked = true, repeating = true })
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd(noctalia .. "volume-mute"), { locked = true })
 
--- Exponential brightness steps with explicit Noctalia OSD.
-local brightness = 'brightnessctl -c backlight -e3 --min-value=1 -m set '
+-- Independent monitor brightness with custom Noctalia OSD.
+local brightness = "brightnessctl -c backlight -e3 --min-value=1 -m set "
+
+-- Shared custom brightness OSD
 local brightnessOsd = [[
- | cut -d, -f4 | jq -Rc '
+ | jq -Rc '
   rtrimstr("%") | tonumber | {
     icon: (if . < 40 then "brightness-low" else "brightness-high" end),
     value: "\(.)%",
@@ -122,9 +124,32 @@ local brightnessOsd = [[
     noctalia msg osd-show "$payload"
   done
 ]]
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(brightness .. "5%+" .. brightnessOsd),
+
+local function adjust_brightness(up)
+    return function()
+        local monitor = hl.get_active_monitor()
+        if not monitor then return end
+
+        if monitor.name == "eDP-1" then
+            local step = up and "5%+" or "5%-"
+
+            hl.exec_cmd(
+                brightness .. step
+                .. " | cut -d, -f4"
+                .. brightnessOsd
+            )
+
+        elseif monitor.name == "HDMI-A-2" then
+            local step = up and 5 or -5
+            hl.exec_cmd("hypr-ddc-brightness HDMI-A-2 RSKN21A003220 " .. step)
+        end
+    end
+end
+
+hl.bind("XF86MonBrightnessUp", adjust_brightness(true),
     { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(brightness .. "5%-" .. brightnessOsd),
+
+hl.bind("XF86MonBrightnessDown", adjust_brightness(false),
     { locked = true, repeating = true })
 
 -- Requires playerctl
