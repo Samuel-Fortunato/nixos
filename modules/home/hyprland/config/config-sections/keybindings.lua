@@ -72,13 +72,19 @@ hl.bind(mainMod .. " + CTRL + j", hl.dsp.window.resize({ x = 0, y = 30, relative
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
 for i = 1, 10 do
 	local key = i % 10 -- 10 maps to key 0
-	hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }))
-	hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
+
+	hl.bind(mainMod .. " + " .. key,
+		hl.dsp.focus({ workspace = i, on_current_monitor = true }))
+	hl.bind(mainMod .. " + SHIFT + " .. key,
+		hl.dsp.window.move({ workspace = i }))
 end
+
 -- Move to next empty workspace
 -- Move window to next empty workspace
-hl.bind(mainMod .. " + apostrophe", hl.dsp.focus({ workspace = "empty" }))
-hl.bind(mainMod .. " + SHIFT + apostrophe", hl.dsp.window.move({ workspace = "empty" }))
+hl.bind(mainMod .. " + apostrophe",
+	hl.dsp.focus({ workspace = "emptym" }))
+hl.bind(mainMod .. " + SHIFT + apostrophe",
+	hl.dsp.window.move({ workspace = "emptym" }))
 
 -- Example special workspace (scratchpad)
 for _, letter in ipairs({ "W", "S", "A" }) do
@@ -89,8 +95,10 @@ hl.bind(mainMod .. "+UP", hl.dsp.window.move({ workspace = "special:A", follow =
 hl.bind(mainMod .. "+DOWN", hl.dsp.window.move({ workspace = "+0" }))
 
 -- Scroll through existing workspaces with mainMod + scroll
-hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
+hl.bind(mainMod .. " + mouse_down",
+	hl.dsp.focus({ workspace = "m+1" }))
+hl.bind(mainMod .. " + mouse_up",
+	hl.dsp.focus({ workspace = "m-1" }))
 
 -- Move/resize windows with mainMod + LMB/RMB and dragging
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
@@ -141,7 +149,7 @@ hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd(prog.guiFileManager))
 hl.bind(mainMod .. "+DELETE", hl.dsp.exec_cmd(noctalia .. "panel-toggle session"))
 hl.bind(mainMod .. "+V", hl.dsp.exec_cmd(noctalia .. "panel-toggle clipboard"))
 hl.bind(mainMod .. "+T", hl.dsp.exec_cmd(noctalia .. "panel-toggle ashur-d/wallpaper-widget:hub"))
-hl.bind(mainMod .. "+P", hl.dsp.exec_cmd(noctalia .. "panel-toggle profidev/hypr-screen-mirror:panel"))
+hl.bind(mainMod .. "+P", hl.dsp.exec_cmd(noctalia .. "panel-toggle omerfuyar/screen-control:panel"))
 
 -- Control center
 -- Double click to open, single click to close

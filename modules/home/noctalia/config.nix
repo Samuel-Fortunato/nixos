@@ -524,6 +524,7 @@ let
             "show_keyboard_layout" = true;
             "show_login_button" = true;
             "show_media" = true;
+            "show_media_controls" = true;
             "show_password_reveal" = true;
             "show_session_buttons" = true;
             "show_unlock_hint" = false;
@@ -534,12 +535,12 @@ let
         "lockscreen-login-box@HDMI-A-2" = {
           "box_height" = 196.0;
           "box_width" = 720.0;
-          "cx" = 800.0;
-          "cy" = 718.0;
+          "cx" = 960.0;
+          "cy" = 861.6;
           "enabled" = true;
           "output" = "HDMI-A-2";
-          "placement_height" = 900.0;
-          "placement_width" = 1600.0;
+          "placement_height" = 1080.0;
+          "placement_width" = 1920.0;
           "rotation" = 0.0;
           "settings" = {
             "background_color" = "surface_container";
@@ -553,6 +554,7 @@ let
             "show_keyboard_layout" = true;
             "show_login_button" = true;
             "show_media" = true;
+            "show_media_controls" = true;
             "show_password_reveal" = true;
             "show_session_buttons" = true;
             "show_unlock_hint" = true;
@@ -701,6 +703,7 @@ let
         "umedbazarov/crashes"
         "noctalia/bongocat"
         "jamesfeeder/special-workspaces"
+        "omerfuyar/screen-control"
       ];
       "source" = [
         {

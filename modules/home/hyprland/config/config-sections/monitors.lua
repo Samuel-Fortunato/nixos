@@ -4,19 +4,16 @@
 ------------------
 
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
-local monitorScaleFactor = 1
 hl.monitor({
 	output   = "",
 	mode     = "highres",
-	-- position = "auto",
-	scale    = monitorScaleFactor,
+	scale    = 1,
 	-- disabled = true,
 })
 
 hl.monitor({
 	output   = "HDMI-A-1",
 	mode     = "highres",
-	-- position = "auto-center-up",
 	scale    = 1,
 })
 
