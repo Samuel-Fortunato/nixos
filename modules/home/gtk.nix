@@ -11,7 +11,8 @@
     gtk = {
       enable = true;
 
-      theme = {
+      # Noctalia owns the GTK theme dynamically when enabled.
+      theme = if config.my.modules.noctalia.enable then null else {
         name = "adw-gtk3";
         package = pkgs.adw-gtk3;
       };
