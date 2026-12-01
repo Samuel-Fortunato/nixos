@@ -1,0 +1,34 @@
+:root[data-noctalia-web], :root[data-noctalia-web] body {
+  --xhUGwc: var(--noctalia-surface) !important;
+  --YLNNHc: var(--noctalia-text) !important;
+  --COEmY: var(--noctalia-text) !important;
+  --IXoxUe: var(--noctalia-muted) !important;
+  --bbQxAb: var(--noctalia-muted) !important;
+  --gS5jXb: var(--noctalia-border) !important;
+  --JKqx2: var(--noctalia-accent) !important;
+  --vZe0jb: var(--noctalia-accent) !important;
+}
+:root[data-noctalia-web="dark"] { color-scheme: dark; }
+:root[data-noctalia-web="light"] { color-scheme: light; }
+:root[data-noctalia-web] body {
+  background-color: var(--noctalia-surface) !important;
+  color: var(--noctalia-text) !important;
+}
+:root[data-noctalia-web] :is(.RNNXgb, .aajZCb, .c93Gbe, #searchform .sfbg, .gb_Ed) {
+  background-color: var(--noctalia-panel) !important;
+  border-color: var(--noctalia-border) !important;
+}
+:root[data-noctalia-web] :is(textarea[name="q"], input[name="q"]) {
+  color: var(--noctalia-text) !important;
+}
+:root[data-noctalia-web] #search a h3 {
+  color: var(--noctalia-link) !important;
+}
+:root[data-noctalia-web] #search a:visited h3 {
+  color: var(--noctalia-muted) !important;
+}
+:root[data-noctalia-web] :is(input[type="submit"], .FPdoLc input) {
+  background-color: var(--noctalia-panel) !important;
+  border-color: var(--noctalia-border) !important;
+  color: var(--noctalia-text) !important;
+}

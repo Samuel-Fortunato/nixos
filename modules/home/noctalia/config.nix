@@ -1024,20 +1024,33 @@ let
         "enable_builtin_templates" = true;
         "enable_community_templates" = true;
         "user" = {
-          "gtk4_live" = {
-            "enabled" = true;
-            "input_path" = "~/.config/noctalia/templates/gtk4-live.css";
-            "output_path" = [ "~/.config/gtk-4.0/noctalia-live.css" ];
-            "index" = 90;
-            "hook_async" = false;
-          };
           "gtk3_live" = {
+            "compare_to" = "";
             "enabled" = true;
-            "input_path" = "~/.config/noctalia/templates/gtk3-live.css";
-            "output_path" = [ "~/.config/gtk-3.0/noctalia-live.css" ];
-            "index" = 100;
             "hook_async" = false;
+            "index" = 100;
+            "input_path" = "~/.config/noctalia/templates/gtk3-live.css";
+            "output_path" = [
+              "~/.config/gtk-3.0/noctalia-live.css"
+            ];
+            "output_path_dynamic" = "";
+            "post_action" = "";
             "post_hook" = "$HOME/.nix-profile/bin/noctalia-gtk-live {{ mode }}";
+            "pre_hook" = "";
+          };
+          "gtk4_live" = {
+            "compare_to" = "";
+            "enabled" = true;
+            "hook_async" = false;
+            "index" = 90;
+            "input_path" = "~/.config/noctalia/templates/gtk4-live.css";
+            "output_path" = [
+              "~/.config/gtk-4.0/noctalia-live.css"
+            ];
+            "output_path_dynamic" = "";
+            "post_action" = "";
+            "post_hook" = "";
+            "pre_hook" = "";
           };
           "nvim_base16" = {
             "compare_to" = "";
