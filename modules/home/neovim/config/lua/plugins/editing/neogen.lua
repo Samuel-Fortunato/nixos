@@ -6,7 +6,7 @@ return {
 	},
 	keys = {
 		{
-			"<leader>ld",
+			"<leader>lg",
 			function()
 				require("neogen").generate()
 			end,

@@ -14,12 +14,12 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		end
 
 		map("n", "<leader>la", vim.lsp.buf.code_action, "Code actions")
+		map("n", "<leader>ld", vim.lsp.buf.definition, "Go to definition")
+		map("n", "<leader>lD", vim.lsp.buf.declaration, "Go to declaration")
 		map("n", "<leader>li", vim.lsp.buf.implementation, "Go to implementation")
 		map("n", "<leader>lr", vim.lsp.buf.rename, "Rename symbol")
-		map("n", "<leader>lf", vim.lsp.buf.references, "Find references")
 		map("n", "<leader>lt", vim.lsp.buf.type_definition, "Go to type definition")
 		map("n", "<leader>lx", vim.lsp.codelens.run, "Run code lens")
-		map("n", "<leader>lO", vim.lsp.buf.document_symbol, "Document symbols")
 
 		map("n", "ºd", jump_forward, "Next diagnostic")
 		map("n", "çd", jump_backward, "Previous diagnostic")
