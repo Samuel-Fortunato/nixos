@@ -49,6 +49,10 @@
         # Portuguese language support
         babel-portuges
         hyphen-portuguese
+
+        # to be organized
+        pgfplots
+        cm-super
       ]
   );
 in {
