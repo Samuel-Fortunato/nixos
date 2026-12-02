@@ -30,6 +30,7 @@
     minegrub-theme,
     ...
   }: let
+    # Host inventory shared by NixOS and standalone Home Manager configurations.
     hosts = {
       nixos-laptop = {
         system = "x86_64-linux";
@@ -51,12 +52,14 @@
       };
     };
 
+    # Home Manager uses the same pinned Nixpkgs with unfree packages enabled.
     homePackages = system:
       import nixpkgs {
         inherit system;
         config.allowUnfree = true;
       };
 
+    # Combine shared NixOS configuration with host-specific and external modules.
     mkNixosHost = host:
       nixpkgs.lib.nixosSystem {
         inherit (host) system;
@@ -69,6 +72,7 @@
           ++ host.extraModules;
       };
 
+    # Build Home Manager independently of NixOS for each host.
     mkHomeHost = host:
       home-manager.lib.homeManagerConfiguration {
         pkgs = homePackages host.system;
@@ -82,6 +86,7 @@
 
         extraSpecialArgs = {inherit (host) monitorName;};
       };
+    # Expose standalone Home Manager configurations as user@host.
     homeHosts =
       nixpkgs.lib.mapAttrs' (name: host: {
         name = "samuel@${name}";
@@ -89,6 +94,7 @@
       })
       hosts;
   in {
+    # Force evaluation of every Home Manager activation derivation without building it.
     checks.x86_64-linux.home-evaluations =
       builtins.deepSeq
       (nixpkgs.lib.mapAttrsToList (_: host: host.activationPackage.drvPath) homeHosts)

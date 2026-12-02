@@ -1,7 +1,8 @@
-{ config, lib, ... }:
-let
+{config, lib, ...}: let
   entries = builtins.readDir ./.;
 
+  # Discover top-level Nix files and directory modules with a default.nix.
+  # Skip this entry point to avoid importing it recursively.
   modules = lib.concatMap (
     name:
     let
@@ -17,8 +18,7 @@ let
     else
       [ ]
   ) (builtins.attrNames entries);
-in
-{
+in {
   imports = modules;
 
   options.my.repositoryPath = lib.mkOption {
@@ -28,6 +28,7 @@ in
   };
 
   config = {
+    # Point Home Manager at the writable checkout, not a read-only Nix store copy.
     xdg.configFile."home-manager".source = config.lib.file.mkOutOfStoreSymlink config.my.repositoryPath;
 
     home = {
