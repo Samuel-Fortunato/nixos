@@ -12,12 +12,6 @@ hl.monitor({
 })
 
 hl.monitor({
-	output   = "HDMI-A-1",
-	mode     = "highres",
-	scale    = 1,
-})
-
-hl.monitor({
 	output = "Virtual-1";
 	mode = "1600x1200@60"
 })
