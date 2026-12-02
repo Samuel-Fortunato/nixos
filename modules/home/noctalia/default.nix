@@ -60,13 +60,18 @@ in {
       settings = noctaliaSettings;
     };
 
+    systemd.user.services.noctalia = {
+      Service = {
+        Restart = "on-failure";
+        RestartSec = "5s";
+      };
+      Unit.StartLimitIntervalSec = 0;
+    };
+
     # Reuse the shipped palette templates, but apply GTK3 as a reloadable named theme.
-    xdg.configFile."noctalia/templates/gtk3-live.css".source =
-      "${config.programs.noctalia.package}/share/noctalia/assets/templates/gtk/gtk3.css";
-    xdg.configFile."noctalia/templates/gtk4-live.css".source =
-      "${config.programs.noctalia.package}/share/noctalia/assets/templates/gtk/gtk4.css";
-    xdg.configFile."noctalia/templates/hyprland-live.lua".source =
-      "${config.programs.noctalia.package}/share/noctalia/assets/templates/hyprland/hyprland.lua";
+    xdg.configFile."noctalia/templates/gtk3-live.css".source = "${config.programs.noctalia.package}/share/noctalia/assets/templates/gtk/gtk3.css";
+    xdg.configFile."noctalia/templates/gtk4-live.css".source = "${config.programs.noctalia.package}/share/noctalia/assets/templates/gtk/gtk4.css";
+    xdg.configFile."noctalia/templates/hyprland-live.lua".source = "${config.programs.noctalia.package}/share/noctalia/assets/templates/hyprland/hyprland.lua";
 
     # Runtime helpers and dependencies of installed community plugins
     home.packages = with pkgs; [
