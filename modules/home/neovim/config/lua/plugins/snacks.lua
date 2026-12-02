@@ -38,6 +38,11 @@ return {
 				explorer = {
 					auto_close = true,
 					layout = { preset = "vertical", preview = true }
+				},
+				command_history = {
+					layout = {
+						preset = "select"
+					}
 				}
 			}
 		},
