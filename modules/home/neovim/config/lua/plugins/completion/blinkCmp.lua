@@ -33,6 +33,34 @@ return {
 			},
 		},
 
+		-- Keep command-line navigation consistent with insert mode without
+		-- automatically replacing or executing the command being typed.
+		cmdline = {
+			keymap = {
+				preset = "cmdline",
+				["<C-j>"] = { "select_next", "fallback" },
+				["<C-k>"] = { "select_prev", "fallback" },
+				["<Left>"] = false,
+				["<Right>"] = false,
+				["<Tab>"] = { "show", "accept", "fallback" },
+				["<CR>"] = { "hide", "fallback" },
+			},
+			completion = {
+				list = {
+					selection = {
+						preselect = false,
+						auto_insert = false,
+					},
+				},
+				menu = {
+					auto_show = function()
+						return vim.fn.getcmdtype() == ":"
+					end,
+				},
+				ghost_text = { enabled = false },
+			},
+		},
+
 		appearance = { nerd_font_variant = "normal", },
 		snippets = { preset = "luasnip", },
 
