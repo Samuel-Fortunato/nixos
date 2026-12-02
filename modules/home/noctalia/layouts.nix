@@ -45,7 +45,7 @@ in {
   config = lib.mkIf cfg.enable (lib.mkMerge [
     {
       # Restore layout state before Noctalia reloads the new configuration.
-      home.activation.noctaliaLayoutsRestore = lib.hm.dag.entryBetween ["reloadSystemd"] ["linkGeneration"] ''
+      home.activation.noctaliaLayoutsRestore = lib.hm.dag.entryBetween ["reloadSystemd"] ["noctaliaSettingsRestore"] ''
         run ${pkgs.python3}/bin/python3 ${./layout-state.py} restore \
           ${./layouts.json} ${lib.escapeShellArg layoutPath} \
           ${pkgs.systemd}/bin/systemctl
