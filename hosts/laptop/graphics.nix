@@ -1,24 +1,21 @@
 {pkgs, ...}: {
-  # Intel GPU video acceleration
+  # Intel integrated GPU: VA-API video acceleration
   hardware.graphics.extraPackages = [pkgs.intel-media-driver];
 
-  # NVIDIA GPU
+  # NVIDIA discrete GPU
   services.xserver.videoDrivers = ["nvidia"];
 
-  hardware = {
-    i2c.enable = true;
+  hardware.nvidia = {
+    modesetting.enable = true;
+    open = true;
 
-    nvidia = {
-      modesetting.enable = true;
-      open = true;
-      powerManagement.enable = false;
-      moduleParams.nvidia.NVreg_UseKernelSuspendNotifiers = 1;
-    };
+    # Use kernel suspend notifiers instead of the NVIDIA systemd sleep services
+    powerManagement.enable = false;
+    moduleParams.nvidia.NVreg_UseKernelSuspendNotifiers = 1;
   };
 
-users.users.samuel.extraGroups = ["i2c"];
-
-  environment.systemPackages = [
-    pkgs.ddcutil
-  ];
+  # External monitor brightness control over DDC/CI
+  hardware.i2c.enable = true;
+  users.users.samuel.extraGroups = ["i2c"];
+  environment.systemPackages = [pkgs.ddcutil];
 }
