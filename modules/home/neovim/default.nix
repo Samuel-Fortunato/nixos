@@ -45,6 +45,14 @@
     xdg.configFile."nvim" = {
       source = ./config;
       recursive = true;
+      # Nix store files have fixed mtimes. Equal-length edits can otherwise
+      # reuse stale Lua bytecode (vim.loader checks only size and mtime).
+      onChange = ''
+        cache="${config.xdg.cacheHome}/nvim/luac"
+        if [ -d "$cache" ]; then
+          run ${pkgs.findutils}/bin/find "$cache" -maxdepth 1 -type f -name '*%2fnvim%2flua%2f*.luac' -delete
+        fi
+      '';
     };
 
     # Personal documentation preference for all clangd projects.
