@@ -1,5 +1,5 @@
 # Noctalia's manually editable configuration, applied by Home Manager.
-# The GUI exporter writes a separate config.generated.nix for review.
+# GUI changes are synchronized here; review the Git diff before committing.
 # To restore manually: $(nix-build --no-out-link ./config.nix)/bin/noctalia-restore-settings MONITOR_NAME
 {pkgs ? import <nixpkgs> {}}: let
   settings = {
