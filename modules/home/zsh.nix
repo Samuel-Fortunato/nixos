@@ -9,9 +9,11 @@
     programs.zsh = {
       enable = true;
 
+      # Interactive navigation and Vim-style editing
       autocd = true;
       defaultKeymap = "viins";
 
+      # Completion and command suggestions
       syntaxHighlighting.enable = true;
       autosuggestion = {
         enable = true;
@@ -20,6 +22,8 @@
           "history"
         ];
       };
+
+      # Persistent history without duplicate entries
       history = {
         append = true;
         expireDuplicatesFirst = true;
@@ -28,25 +32,27 @@
         saveNoDups = true;
       };
 
-      # zprof.enable = true;
+      # Interactive shell initialization
       initContent = ''
-                setopt interactivecomments
+        setopt interactivecomments
 
-                if [[ -o interactive ]] && command -v fastfetch >/dev/null 2>&1; then
-        			  fastfetch
-                fi
+        if [[ -o interactive ]] && command -v fastfetch >/dev/null 2>&1; then
+          fastfetch
+        fi
 
-                bindkey -M viins 'jk' vi-cmd-mode
+        bindkey -M viins 'jk' vi-cmd-mode
       '';
 
+      # Everyday command shortcuts
       shellAliases = {
         ncf = "nvim ~/.config/nvim/";
         cd = "z";
         cat = "bat";
-		  ":q" = "exit";
+        ":q" = "exit";
       };
 
       siteFunctions = {
+        # Copy combined stdout/stderr while preserving the original command exit status.
         copy = ''
           if (( $# == 0 )); then
             print -u2 "Usage: copy <command> [args...]"
@@ -62,22 +68,14 @@
           return ''${pipestatus[1]}
         '';
 
+        # Apply Home Manager changes; activation hooks handle service reloads.
         homMan = ''
           home-manager switch "$@" || return
-
-          # # Reload Hyprland if running
-          # if [[ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]] && command -v hyprctl >/dev/null 2>&1; then
-          #   hyprctl reload
-          # fi
-
-          # # Reload Noctalia if available
-          # if command -v noctalia >/dev/null 2>&1; then
-          #   noctalia msg config-reload
-          # fi
         '';
       };
     };
 
+    # Shell integrations
     programs.zoxide = {
       enable = true;
       enableZshIntegration = true;
