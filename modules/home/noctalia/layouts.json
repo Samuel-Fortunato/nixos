@@ -1,0 +1,101 @@
+{
+  "profiles": {
+    "AOC 24B2W1G5 RSKN21A003220\nChimei Innolux Corporation N153JMA-G51 0x00000400": {
+      "original": {
+        "AOC 24B2W1G5 RSKN21A003220": {
+          "enabled": true,
+          "hdr": false,
+          "mirror": "",
+          "mode": "1920x1080@74.97",
+          "scale": 1,
+          "sdrBrightness": 1,
+          "tenBit": false,
+          "transform": 0,
+          "vrr": 0,
+          "workspaces": "",
+          "x": 1920,
+          "y": 0
+        },
+        "Chimei Innolux Corporation N153JMA-G51 0x00000400": {
+          "enabled": true,
+          "hdr": false,
+          "mirror": "",
+          "mode": "1920x1200@165.00",
+          "scale": 1,
+          "sdrBrightness": 1,
+          "tenBit": false,
+          "transform": 0,
+          "vrr": 0,
+          "workspaces": "",
+          "x": 0,
+          "y": 0
+        }
+      },
+      "screens": {
+        "AOC 24B2W1G5 RSKN21A003220": {
+          "enabled": true,
+          "hdr": false,
+          "mirror": "",
+          "mode": "1920x1080@74.97",
+          "scale": 1,
+          "sdrBrightness": 1,
+          "tenBit": false,
+          "transform": 0,
+          "vrr": 0,
+          "workspaces": "",
+          "x": 0,
+          "y": 0
+        },
+        "Chimei Innolux Corporation N153JMA-G51 0x00000400": {
+          "enabled": true,
+          "hdr": false,
+          "mirror": "",
+          "mode": "1920x1200@165.00",
+          "scale": 1,
+          "sdrBrightness": 1,
+          "tenBit": false,
+          "transform": 0,
+          "vrr": 0,
+          "workspaces": "",
+          "x": 0,
+          "y": 1080
+        }
+      }
+    },
+    "Chimei Innolux Corporation N153JMA-G51 0x00000400": {
+      "original": {
+        "Chimei Innolux Corporation N153JMA-G51 0x00000400": {
+          "enabled": true,
+          "hdr": false,
+          "mirror": "",
+          "mode": "1920x1200@165.00",
+          "scale": 1,
+          "sdrBrightness": 1,
+          "tenBit": false,
+          "transform": 0,
+          "vrr": 0,
+          "workspaces": "",
+          "x": 0,
+          "y": 1080
+        }
+      },
+      "screens": {
+        "Chimei Innolux Corporation N153JMA-G51 0x00000400": {
+          "enabled": true,
+          "hdr": false,
+          "mirror": "",
+          "mode": "1920x1200@165.00",
+          "scale": 1,
+          "sdrBrightness": 1,
+          "tenBit": false,
+          "transform": 0,
+          "vrr": 0,
+          "workspaces": "",
+          "x": 0,
+          "y": 1080
+        }
+      }
+    }
+  },
+  "ruled": {}
+}

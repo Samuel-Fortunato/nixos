@@ -1,3 +1,4 @@
 result
 result-*
 modules/home/noctalia/config.generated.nix
+modules/home/noctalia/layouts.generated.json

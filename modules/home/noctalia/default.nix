@@ -14,17 +14,6 @@
     ];
     text = builtins.readFile ./caffeine-lock.sh;
   };
-  noctaliaAccept = pkgs.writeShellApplication {
-    name = "noctalia-accept";
-    runtimeInputs = [
-      pkgs.coreutils
-      pkgs.nix
-    ];
-    text = ''
-      export NOCTALIA_REPO=${lib.escapeShellArg config.my.modules.noctalia.exporter.repoPath}
-    '' + lib.removePrefix "#!/usr/bin/env bash\n" (builtins.readFile ./accept-settings.sh);
-  };
-
   gtkLive = pkgs.writeShellApplication {
     name = "noctalia-gtk-live";
     runtimeInputs = [pkgs.dconf];
@@ -56,7 +45,7 @@
 
   noctaliaSettings = remapMonitor (import ./config.nix {inherit pkgs;}).settings;
 in {
-  imports = [./watcher.nix];
+  imports = [./watcher.nix ./layouts.nix];
 
   options.my.modules.noctalia.enable = lib.mkEnableOption "Noctalia desktop shell";
 
@@ -77,8 +66,6 @@ in {
       "${config.programs.noctalia.package}/share/noctalia/assets/templates/hyprland/hyprland.lua";
 
     home.packages = with pkgs; [
-      # apply noctalia GUI settings
-      noctaliaAccept
       gtkLive
 
       # uuctl via noctalia menu
@@ -118,7 +105,7 @@ in {
       fi
     '';
 
-    home.activation.noctaliaSettingsRestore = lib.hm.dag.entryAfter ["linkGeneration"] ''
+    home.activation.noctaliaSettingsRestore = lib.hm.dag.entryBetween ["reloadSystemd"] ["linkGeneration"] ''
       stateDir="''${NOCTALIA_STATE_HOME:-''${XDG_STATE_HOME:-$HOME/.local/state}}/noctalia"
 
       ${pkgs.python3}/bin/python3 ${./restore-settings.py} \
