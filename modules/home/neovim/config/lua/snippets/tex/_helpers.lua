@@ -68,6 +68,12 @@ function M.line_begin(line_to_cursor, matched_trigger)
 	return before:match("^%s*$") ~= nil
 end
 
+--- Completion visibility: permit a partially typed trigger at line start.
+--- LuaSnip's show_condition receives only line_to_cursor, not matched_trigger.
+function M.show_at_line_begin(line_to_cursor)
+	return line_to_cursor:match("^%s*[%w_]*$") ~= nil
+end
+
 -- ─── Shorthand node builders ─────────────────────────────────────────────────
 
 M.s    = ls.snippet

@@ -17,7 +17,7 @@ local function env(trig, body_nodes, opts)
 	return ls.snippet(vim.tbl_extend("force", {
 		trig            = trig,
 		condition       = H.line_begin,
-		show_condition  = H.line_begin,
+		show_condition  = H.show_at_line_begin,
 	}, opts), body_nodes)
 end
 

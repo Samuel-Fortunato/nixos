@@ -48,16 +48,16 @@ table.insert(snips, ls.snippet("docsk", fmta([[
 ]], { i(1, "english"), i(2, "Title"), i(3, "Author"), i(4, "\\lipsum[1-2]") })))
 
 -- ─── Section / subsection ─────────────────────────────────────────────────────
-table.insert(snips, ls.snippet({ trig = "sec", condition = H.line_begin },
+table.insert(snips, ls.snippet({ trig = "sec", condition = H.line_begin, show_condition = H.show_at_line_begin },
 	fmta("\\section{<>}\n<>", { i(1), i(0) })))
 
-table.insert(snips, ls.snippet({ trig = "ssec", condition = H.line_begin },
+table.insert(snips, ls.snippet({ trig = "ssec", condition = H.line_begin, show_condition = H.show_at_line_begin },
 	fmta("\\subsection{<>}\n<>", { i(1), i(0) })))
 
-table.insert(snips, ls.snippet({ trig = "sssec", condition = H.line_begin },
+table.insert(snips, ls.snippet({ trig = "sssec", condition = H.line_begin, show_condition = H.show_at_line_begin },
 	fmta("\\subsubsection{<>}\n<>", { i(1), i(0) })))
 
-table.insert(snips, ls.snippet({ trig = "par", condition = H.line_begin },
+table.insert(snips, ls.snippet({ trig = "par", condition = H.line_begin, show_condition = H.show_at_line_begin },
 	fmta("\\paragraph{<>}\n<>", { i(1), i(0) })))
 
 -- ─── Input / include ──────────────────────────────────────────────────────────
