@@ -27,7 +27,7 @@ hl.gesture({
 	action = "workspace"
 })
 
--- Example per-device config
+-- Laptop touchpad: override pointer sensitivity
 -- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Devices/ for more
 hl.device({
 	name = "elan06fa:00-04f3:327e-touchpad",
