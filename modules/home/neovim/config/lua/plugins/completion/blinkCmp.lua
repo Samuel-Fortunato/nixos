@@ -1,3 +1,8 @@
+local function is_search()
+	local cmdtype = vim.fn.getcmdtype()
+	return cmdtype == "/" or cmdtype == "?"
+end
+
 return {
 	"saghen/blink.cmp",
 	dependencies = {
@@ -34,7 +39,7 @@ return {
 		},
 
 		-- Keep command-line navigation consistent with insert mode without
-		-- automatically replacing or executing the command being typed.
+		-- automatically replacing commands; preview candidates when searching.
 		cmdline = {
 			keymap = {
 				preset = "cmdline",
@@ -42,14 +47,31 @@ return {
 				["<C-k>"] = { "select_prev", "fallback" },
 				["<Left>"] = false,
 				["<Right>"] = false,
-				["<Tab>"] = { "show", "accept", "fallback" },
-				["<CR>"] = { "hide", "fallback" },
+				["<Tab>"] = {
+					function(cmp)
+						if is_search() then
+							return cmp.select_next() or cmp.show_and_insert()
+						end
+						return cmp.select_and_accept() or cmp.show()
+					end,
+				},
+				["<S-Tab>"] = {
+					function(cmp)
+						if is_search() then
+							return cmp.select_prev() or cmp.show({ initial_selected_item_idx = -1 })
+						end
+						return cmp.show_and_insert_or_accept_single({ initial_selected_item_idx = -1 })
+							or cmp.select_prev()
+					end,
+				},
+				-- Accept an explicitly selected item and execute; otherwise execute as typed.
+				["<CR>"] = { "accept_and_enter", "fallback" },
 			},
 			completion = {
 				list = {
 					selection = {
 						preselect = false,
-						auto_insert = false,
+						auto_insert = is_search,
 					},
 				},
 				menu = {
@@ -77,7 +99,9 @@ return {
 					opts = { show_autosnippets = false, },
 				},
 				buffer = {
-					min_keyword_length = 3,
+					min_keyword_length = function()
+						return is_search() and 1 or 3
+					end,
 				},
 			},
 		},
