@@ -24,6 +24,12 @@
     options = "--delete-older-than 30d";
   };
 
+  # Boot verbosity
+  boot.kernelParams = [
+    "systemd.show_status=error"
+    "rd.systemd.show_status=error"
+  ];
+
   # Localization
   time.timeZone = "Europe/Lisbon";
 
