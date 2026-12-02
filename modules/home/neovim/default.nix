@@ -47,6 +47,12 @@
       recursive = true;
     };
 
+    # Personal documentation preference for all clangd projects.
+    xdg.configFile."clangd/config.yaml".text = ''
+      Documentation:
+        CommentFormat: Doxygen
+    '';
+
     xdg.configFile."alejandra/alejandra.toml".text = ''
       indentation = "Tabs"
     '';

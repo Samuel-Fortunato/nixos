@@ -1,0 +1,11 @@
+# Applied only to clangd clients for ESP-IDF applications.
+# The compiler still receives the original ESP-IDF flags.
+CompileFlags:
+  Remove:
+    - -fno-shrink-wrap
+    - -fstrict-volatile-bitfields
+    - -fno-tree-switch-conversion
+Diagnostics:
+  Includes:
+    # FreeRTOS.h must be included before task.h, even without direct symbol use.
+    IgnoreHeader: 'freertos/FreeRTOS\.h'
