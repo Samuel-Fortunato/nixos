@@ -18,7 +18,11 @@ return {
 
 	opts = {
 		keymap = {
-			preset = "enter",
+			-- VS Code-style Tab completion, including LuaSnip placeholder jumps.
+			preset = "super-tab",
+			["<CR>"] = { "accept", "fallback" },
+			["<C-y>"] = { "select_and_accept", "fallback" },
+			["<Esc>"] = { "cancel", "fallback" },
 
 			-- Completion navigation
 			["<C-j>"] = { "select_next", "fallback" },
@@ -38,8 +42,7 @@ return {
 			},
 		},
 
-		-- Keep command-line navigation consistent with insert mode without
-		-- automatically replacing commands; preview candidates when searching.
+		-- Commands accept and execute with Enter; search uses native-style cycling.
 		cmdline = {
 			keymap = {
 				preset = "cmdline",
@@ -47,6 +50,8 @@ return {
 				["<C-k>"] = { "select_prev", "fallback" },
 				["<Left>"] = false,
 				["<Right>"] = false,
+				["<Up>"] = { "select_prev", "fallback" },
+				["<Down>"] = { "select_next", "fallback" },
 				["<Tab>"] = {
 					function(cmp)
 						if is_search() then
@@ -57,11 +62,7 @@ return {
 				},
 				["<S-Tab>"] = {
 					function(cmp)
-						if is_search() then
-							return cmp.select_prev() or cmp.show({ initial_selected_item_idx = -1 })
-						end
-						return cmp.show_and_insert_or_accept_single({ initial_selected_item_idx = -1 })
-							or cmp.select_prev()
+						return cmp.select_prev() or cmp.show({ initial_selected_item_idx = -1 })
 					end,
 				},
 				-- Accept an explicitly selected item and execute; otherwise execute as typed.
@@ -84,7 +85,7 @@ return {
 		},
 
 		appearance = { nerd_font_variant = "normal", },
-		snippets = { preset = "luasnip", },
+		snippets = { preset = "luasnip", score_offset = 0 },
 
 		-- fuzzy = { implementation = "rust", },
 
@@ -95,7 +96,12 @@ return {
 			per_filetype = { tex = { inherit_defaults = true, "omni" }, },
 			providers = {
 				snippets = {
-					min_keyword_length = 2,
+					-- Prefer matching snippet templates over bare keywords.
+					score_offset = 5,
+					-- Choice nodes must show their alternatives even with an empty prefix.
+					min_keyword_length = function()
+						return require("luasnip").choice_active() and 0 or 2
+					end,
 					opts = { show_autosnippets = false, },
 				},
 				buffer = {
@@ -107,14 +113,18 @@ return {
 		},
 
 		completion = {
-			trigger = { show_on_trigger_character = false, },
+			-- Complete after member-access triggers, but do not interrupt snippet jumps.
+			trigger = {
+				show_on_trigger_character = true,
+				show_in_snippet = false,
+			},
 
 			-- Avoid competing with nvim-autopairs.
 			accept = { auto_brackets = { enabled = false }, },
 
 			list = {
 				selection = {
-					preselect = true, auto_insert = true,
+					preselect = true, auto_insert = false,
 				},
 			},
 
