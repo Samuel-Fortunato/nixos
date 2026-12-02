@@ -127,7 +127,6 @@ local function adjust_brightness(up)
 				.. " | cut -d, -f4"
 				.. brightnessOsd
 			)
-
 		elseif monitor.name == "HDMI-A-2" then
 			local step = up and 5 or -5
 			hl.exec_cmd("hypr-ddc-brightness HDMI-A-2 RSKN21A003220 " .. step)
@@ -151,8 +150,18 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd(noctalia .. "media previous"), { locked
 for key, transform in pairs({ Down = 0, Right = 1, Up = 2, Left = 3 }) do
 	hl.bind(mainMod .. " + SHIFT + " .. key, function()
 		local monitor = hl.get_active_monitor()
-		if not monitor then return end
-		hl.monitor({ output = monitor.name, transform = transform })
+		hl.monitor({
+			output = monitor.name,
+			mode = string.format(
+				"%dx%d@%.3f",
+				monitor.mode.width,
+				monitor.mode.height,
+				monitor.mode.refresh_rate
+			),
+			position = string.format("%dx%d", monitor.x, monitor.y),
+			scale = monitor.scale,
+			transform = transform,
+		})
 	end)
 end
 
