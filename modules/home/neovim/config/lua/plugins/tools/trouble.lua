@@ -21,7 +21,7 @@ return {
 		{
 			"<leader>ll",
 			"<cmd>Trouble lsp toggle focus=false win.position=right<cr>",
-			desc = "LSP Definitions and References",
+			desc = "LSP Navigation and References",
 		},
 		{
 			"<leader>xl",
