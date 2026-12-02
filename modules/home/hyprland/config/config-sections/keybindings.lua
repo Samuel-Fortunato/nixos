@@ -158,19 +158,14 @@ hl.bind("XF86AudioPlay", hl.dsp.exec_cmd(noctalia .. "media toggle"), { locked =
 hl.bind("XF86AudioStop", hl.dsp.exec_cmd(noctalia .. "media next-player"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd(noctalia .. "media previous"), { locked = true })
 
--- Rotate monitor
-hl.bind(mainMod .. " + SHIFT + Down", hl.dsp.exec_cmd(
-	"hyprctl eval 'hl.monitor({ output = \"\", transform=0 })'"
-))
-hl.bind(mainMod .. " + SHIFT + Right", hl.dsp.exec_cmd(
-	"hyprctl eval 'hl.monitor({ output = \"\", transform=1 })'"
-))
-hl.bind(mainMod .. " + SHIFT + Up", hl.dsp.exec_cmd(
-	"hyprctl eval 'hl.monitor({ output = \"\", transform=2 })'"
-))
-hl.bind(mainMod .. " + SHIFT + Left", hl.dsp.exec_cmd(
-	"hyprctl eval 'hl.monitor({ output = \"\", transform=3 })'"
-))
+-- Temporarily rotate the focused monitor using Hyprland directly.
+for key, transform in pairs({ Down = 0, Right = 1, Up = 2, Left = 3 }) do
+	hl.bind(mainMod .. " + SHIFT + " .. key, function()
+		local monitor = hl.get_active_monitor()
+		if not monitor then return end
+		hl.monitor({ output = monitor.name, transform = transform })
+	end)
+end
 
 -- apps
 hl.bind(mainMod .. " + ccedilla", hl.dsp.exec_cmd(prog.browser))
