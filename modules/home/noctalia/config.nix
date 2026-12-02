@@ -504,7 +504,7 @@
       "widget" = {
         "lockscreen-login-box@@MONITOR@" = {
           "box_height" = 196.0;
-          "box_width" = 810.0;
+          "box_width" = 768.0;
           "cx" = 960.0;
           "cy" = 943.2;
           "enabled" = true;
@@ -566,7 +566,7 @@
           "box_height" = 256.0;
           "box_width" = 512.0;
           "cx" = 831.6;
-          "cy" = 446.4;
+          "cy" = 446.4001;
           "enabled" = true;
           "output" = "@MONITOR@";
           "placement_height" = 1200.0;
@@ -582,7 +582,7 @@
           "box_height" = 256.0;
           "box_width" = 256.0;
           "cx" = 1292.4;
-          "cy" = 446.4;
+          "cy" = 446.4001;
           "enabled" = true;
           "output" = "@MONITOR@";
           "placement_height" = 1200.0;
