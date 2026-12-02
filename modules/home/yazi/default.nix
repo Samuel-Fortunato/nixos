@@ -25,6 +25,7 @@
             use = ["desktop-link" "edit"];
           };
 
+        # Offer only openers whose corresponding modules are enabled.
         opener = lib.optionalAttrs config.my.modules.neovim.enable {
           edit = [
             {
@@ -34,11 +35,11 @@
               for = "unix";
             }
           ] ++ lib.optional config.my.modules.kitty.enable {
-              run = "kitty --directory \"$PWD\" nvim %s";
-              orphan = true;
-              desc = "Neovim (New Window)";
-              for = "unix";
-            };
+            run = "kitty --directory \"$PWD\" nvim %s";
+            orphan = true;
+            desc = "Neovim (New Window)";
+            for = "unix";
+          };
         } // lib.optionalAttrs config.my.modules.xdg.enable {
           desktop-link = [
             {

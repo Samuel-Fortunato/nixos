@@ -3,25 +3,31 @@
   lib,
   pkgs,
   ...
-}:
-let
+}: let
+  # Packages that only need a feature toggle, not a dedicated configuration module.
   apps = {
-    thunar = pkgs.thunar;
+    # Command-line tools
     gh = pkgs.gh;
     btop = pkgs.btop;
+    tmux = pkgs.tmux;
+
+    # File management
+    thunar = pkgs.thunar;
+    trash = pkgs.trash-cli;
+    udiskie = pkgs.udiskie;
+
+    # Web and media
     chrome = pkgs.google-chrome;
     spotify = pkgs.spotify;
-    tmux = pkgs.tmux;
-    trash = pkgs.trash-cli;
     loupe = pkgs.loupe;
-    udiskie = pkgs.udiskie;
-    calculator = pkgs.gnome-calculator;
     showtime = pkgs.showtime;
-	 seahorse = pkgs.seahorse;
-	 kicad = pkgs.kicad;
+
+    # Desktop and engineering utilities
+    calculator = pkgs.gnome-calculator;
+    seahorse = pkgs.seahorse;
+    kicad = pkgs.kicad;
   };
-in
-{
+in {
   options.my.modules = lib.mapAttrs (name: _: {
     enable = lib.mkEnableOption name;
   }) apps;

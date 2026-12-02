@@ -7,40 +7,48 @@
   tex = pkgs.texliveBasic.withPackages (
     ps:
       with ps; [
+        # Compilation and formatting
         latexmk
         latexindent
         xetex
         dvisvgm
-
-        beamer
-        beamertheme-metropolis
         standalone
 
+        # Presentations and graphics
+        beamer
+        beamertheme-metropolis
         pgf
         pgfopts
+        circuitikz
 
-        booktabs
-        mdwtools
+        # Fonts and typography
         fontspec
+        microtype
+        txfonts
+        newtx
+
+        # Mathematics and scientific notation
+        mdwtools
+        siunitx
+
+        # Tables and page layout
+        booktabs
         multirow
         makecell
         ragged2e
         enumitem
-        microtype
-        lipsum
-        cleveref
-        circuitikz
-		  enumitem
-		  txfonts
-		  newtx
-		  titlesec
-		  caption
-		  float
-		  siunitx
-		  xurl
+        titlesec
+        caption
+        float
 
-		  babel-portuges
-		  hyphen-portuguese
+        # References, URLs and placeholder text
+        cleveref
+        xurl
+        lipsum
+
+        # Portuguese language support
+        babel-portuges
+        hyphen-portuguese
       ]
   );
 in {
