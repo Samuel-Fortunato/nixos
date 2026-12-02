@@ -39,7 +39,8 @@ let
         ${lib.escapeShellArg monitorName} \
         ${formatterConfig} \
         ${lib.escapeShellArg "${syncDir}/config.nix"} \
-        ${./sync-state.py}
+        ${./sync-state.py} \
+        ${lib.escapeShellArg (if config.my.modules.noctalia.screenControl.autoToggle && config.my.modules.hyprland.enable then "${config.xdg.configHome}/noctalia/config.toml" else "")}
     '';
   };
 in
