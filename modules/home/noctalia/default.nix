@@ -5,6 +5,7 @@
   monitorName,
   ...
 }: let
+  # Helpers used by Noctalia for idle inhibition, live GTK theming and session commands
   noctaliaCaffeineLock = pkgs.writeShellApplication {
     name = "noctalia-caffeine-lock";
     runtimeInputs = with pkgs; [
@@ -43,6 +44,7 @@
     then builtins.replaceStrings ["@MONITOR@"] [monitorName] value
     else value;
 
+  # Apply the shared settings with this host's primary monitor name.
   noctaliaSettings = remapMonitor (import ./config.nix {inherit pkgs;}).settings;
 in {
   imports = [./watcher.nix ./layouts.nix];
@@ -50,6 +52,7 @@ in {
   options.my.modules.noctalia.enable = lib.mkEnableOption "Noctalia desktop shell";
 
   config = lib.mkIf config.my.modules.noctalia.enable {
+    # Core shell settings and GUI-to-Nix synchronization
     my.modules.noctalia.exporter.enable = lib.mkDefault true;
     programs.noctalia = {
       enable = true;
@@ -65,6 +68,7 @@ in {
     xdg.configFile."noctalia/templates/hyprland-live.lua".source =
       "${config.programs.noctalia.package}/share/noctalia/assets/templates/hyprland/hyprland.lua";
 
+    # Runtime helpers and dependencies of installed community plugins
     home.packages = with pkgs; [
       gtkLive
 
@@ -81,10 +85,11 @@ in {
       # Wallpaper Widget
       imagemagick
 
-		# Bongo Cat
-		evtest
+      # Bongo Cat
+      evtest
     ];
 
+    # Provide the idle-inhibition helper at the path used by Noctalia.
     home.file.".local/bin/noctalia-caffeine-lock".source = "${noctaliaCaffeineLock}/bin/noctalia-caffeine-lock";
 
     # Home Manager resets formerly managed dconf keys during migration.
@@ -105,6 +110,7 @@ in {
       fi
     '';
 
+    # Clear stale mutable settings after linking the new generation, before services reload.
     home.activation.noctaliaSettingsRestore = lib.hm.dag.entryBetween ["reloadSystemd"] ["linkGeneration"] ''
       stateDir="''${NOCTALIA_STATE_HOME:-''${XDG_STATE_HOME:-$HOME/.local/state}}/noctalia"
 

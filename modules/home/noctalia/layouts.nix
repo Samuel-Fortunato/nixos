@@ -1,4 +1,10 @@
-{config, lib, pkgs, monitorName, ...}: let
+{
+  config,
+  lib,
+  pkgs,
+  monitorName,
+  ...
+}: let
   cfg = config.my.modules.noctalia;
   repoDir = "${cfg.exporter.repoPath}/modules/home/noctalia";
   layoutPath = "${config.xdg.stateHome}/noctalia/plugins/data/omerfuyar/screen-control/layouts.json";
@@ -6,6 +12,7 @@
   noctaliaPackage = config.programs.noctalia.package;
   baseline = "${config.xdg.stateHome}/noctalia/nix-sync/layouts.json";
 
+  # Synchronize Screen Control layout edits back to the repository.
   layoutExporter = pkgs.writeShellApplication {
     name = "noctalia-layouts-export";
     runtimeInputs = [pkgs.git];
@@ -17,6 +24,7 @@
         ${./sync-state.py}
     '';
   };
+  # Enable Screen Control only when the laptop has an external display.
   autoToggle = pkgs.writeShellApplication {
     name = "noctalia-screen-control-auto";
     runtimeInputs = [pkgs.hyprland noctaliaPackage];
@@ -33,8 +41,10 @@ in {
     default = lib.hasPrefix "eDP-" monitorName;
     description = "Enable Screen Control only while an external monitor is connected.";
   };
+  # Restore declared layouts, optionally manage the plugin, and export GUI changes.
   config = lib.mkIf cfg.enable (lib.mkMerge [
     {
+      # Restore layout state before Noctalia reloads the new configuration.
       home.activation.noctaliaLayoutsRestore = lib.hm.dag.entryBetween ["reloadSystemd"] ["linkGeneration"] ''
         run ${pkgs.python3}/bin/python3 ${./layout-state.py} restore \
           ${./layouts.json} ${lib.escapeShellArg layoutPath} \
@@ -56,17 +66,20 @@ in {
         Install.WantedBy = ["noctalia.service"];
       };
 
+      # Pause monitor automation while Home Manager replaces settings.
       home.activation.noctaliaScreenControlPause = lib.hm.dag.entryBetween ["linkGeneration"] ["writeBoundary"] ''
         if ${pkgs.systemd}/bin/systemctl --user show-environment >/dev/null 2>&1; then
           run ${pkgs.systemd}/bin/systemctl --user stop noctalia-screen-control-auto.service 2>/dev/null || true
         fi
       '';
+      # Restart automation only once the settings and layouts have been restored.
       home.activation.noctaliaScreenControlResume = lib.hm.dag.entryAfter ["reloadSystemd" "noctaliaSettingsRestore" "noctaliaLayoutsRestore"] ''
         if ${pkgs.systemd}/bin/systemctl --user is-active --quiet noctalia.service; then
           run ${pkgs.systemd}/bin/systemctl --user start noctalia-screen-control-auto.service
         fi
       '';
     })
+    # Track persistent layout edits independently of the general settings exporter.
     (lib.mkIf cfg.exporter.enable {
       systemd.user.services.noctalia-layouts-export = {
         Unit.Description = "Synchronize Screen Control monitor layouts";

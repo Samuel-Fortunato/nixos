@@ -4,13 +4,13 @@
   pkgs,
   monitorName,
   ...
-}:
-let
+}: let
   enabled = config.my.modules.noctalia.enable && config.my.modules.noctalia.exporter.enable;
   repoPath = config.my.modules.noctalia.exporter.repoPath;
   stateDir = "${config.xdg.stateHome}/noctalia";
   syncDir = "${stateDir}/nix-sync";
 
+  # Review tracked settings and layout changes against the last commit.
   diff = pkgs.writeShellApplication {
     name = "noctalia-diff";
     runtimeInputs = [pkgs.git pkgs.delta];
@@ -25,13 +25,15 @@ let
     then config.programs.noctalia.package
     else pkgs.noctalia;
 
+  # Keep exported Nix formatting consistent with the checked-in settings.
   formatterConfig = pkgs.writeText "noctalia-alejandra.toml" ''
     indentation = "TwoSpaces"
   '';
 
+  # Export GUI edits while reconciling against the last applied settings.
   exporter = pkgs.writeShellApplication {
     name = "noctalia-settings-export";
-    runtimeInputs = [ pkgs.python3 pkgs.nix pkgs.alejandra pkgs.git noctaliaPackage ];
+    runtimeInputs = [pkgs.python3 pkgs.nix pkgs.alejandra pkgs.git noctaliaPackage];
     text = ''
       exec python3 ${./export-settings.py} \
         ${lib.escapeShellArg "${stateDir}/settings.toml"} \
@@ -43,8 +45,7 @@ let
         ${lib.escapeShellArg (if config.my.modules.noctalia.screenControl.autoToggle && config.my.modules.hyprland.enable then "${config.xdg.configHome}/noctalia/config.toml" else "")}
     '';
   };
-in
-{
+in {
   options.my.modules.noctalia.exporter = {
     enable = lib.mkEnableOption "Noctalia settings exporter";
     repoPath = lib.mkOption {
@@ -57,7 +58,8 @@ in
   config = lib.mkIf enabled {
     home.packages = [diff];
 
-    # Do not let the watchers export intermediate state during activation.
+    # Stop watchers before linking the new generation and snapshot the applied state.
+    # This prevents intermediate activation changes from being exported to Git.
     home.activation.noctaliaSyncPause = lib.hm.dag.entryBetween ["linkGeneration"] ["writeBoundary"] ''
       if ${pkgs.systemd}/bin/systemctl --user show-environment >/dev/null 2>&1; then
         run ${pkgs.systemd}/bin/systemctl --user stop noctalia-settings-export.path noctalia-layouts-export.path || true
@@ -68,12 +70,14 @@ in
       run install -m 600 ${./layouts.json} ${lib.escapeShellArg "${syncDir}/layouts.json"}
     '';
 
+    # Resume watching only after settings, layouts and systemd units are restored.
     home.activation.noctaliaSyncResume = lib.hm.dag.entryAfter ["reloadSystemd" "noctaliaSettingsRestore" "noctaliaLayoutsRestore"] ''
       if ${pkgs.systemd}/bin/systemctl --user show-environment >/dev/null 2>&1; then
         run ${pkgs.systemd}/bin/systemctl --user start noctalia-settings-export.path noctalia-layouts-export.path
       fi
     '';
 
+    # A path unit triggers the one-shot exporter only when settings change.
     systemd.user.services.noctalia-settings-export = {
       Unit.Description = "Synchronize Noctalia GUI settings to config.nix";
       Service = {
@@ -85,7 +89,7 @@ in
     systemd.user.paths.noctalia-settings-export = {
       Unit.Description = "Watch Noctalia GUI settings for changes";
       Path.PathChanged = "${stateDir}/settings.toml";
-      Install.WantedBy = [ "default.target" ];
+      Install.WantedBy = ["default.target"];
     };
   };
 }
