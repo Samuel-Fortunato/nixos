@@ -1,10 +1,4 @@
--- Use the ESP-IDF clangd configuration only when its tooling is available.
-if vim.fn.executable("idf.py") == 1 then
-	local ok, esp32 = pcall(require, "esp32")
-	if ok then
-		vim.lsp.config("clangd", esp32.lsp_config())
-	end
-end
+require("lsp_config.clangd").setup()
 
 local servers = { "clangd", "basedpyright", "texlab", "lua_ls", "nixd" }
 local matlab_server = vim.fn.expand("~/.local/share/MATLAB-language-server/out/index.js")
