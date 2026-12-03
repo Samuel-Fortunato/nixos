@@ -1,5 +1,5 @@
-local function esp(action)
-	return function() require("core.esp32").task(action) end
+local function esp(actions)
+	return function() require("core.esp32").task(actions) end
 end
 
 local function terminal(actions, serial)
@@ -15,8 +15,10 @@ if vim.fn.executable("idf.py") == 1 then
 	vim.list_extend(keys, {
 		{ "<leader>Eb", esp("build"), desc = "ESP-IDF Build" },
 		{ "<leader>Ef", esp("flash"), desc = "ESP-IDF Flash" },
+		{ "<leader>EF", esp("app-flash"), desc = "ESP-IDF Flash Application" },
 		{ "<leader>Em", terminal({ "monitor" }, true), desc = "ESP-IDF Monitor" },
-		{ "<leader>Er", terminal({ "flash", "monitor" }, true), desc = "ESP-IDF Flash & Monitor" },
+		{ "<leader>Er", esp({ "flash", "monitor" }), desc = "ESP-IDF Flash & Monitor" },
+		{ "<leader>ER", esp({ "app-flash", "monitor" }), desc = "ESP-IDF Flash Application & Monitor" },
 		{ "<leader>Ec", terminal({ "menuconfig" }), desc = "ESP-IDF Menuconfig" },
 		{ "<leader>EC", esp("clean"), desc = "ESP-IDF Clean" },
 		{ "<leader>Eg", esp("reconfigure"), desc = "ESP-IDF Reconfigure" },

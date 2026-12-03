@@ -72,14 +72,22 @@ local function command(root, actions, opts)
 	return argv
 end
 
-function M.task(action)
+function M.task(actions)
+	if type(actions) == "string" then
+		actions = { actions }
+	end
+	local action = table.concat(actions, " ")
+	local monitor = vim.tbl_contains(actions, "monitor")
+	local serial = monitor or vim.tbl_contains(actions, "flash") or vim.tbl_contains(actions, "app-flash")
 	with_project(function(root)
 		local refresh = action == "reconfigure"
 			or (action == "build" and not vim.uv.fs_stat(root .. "/build/compile_commands.json"))
 		local overseer = require("overseer")
 		local task = overseer.new_task({
 			name = "ESP-IDF: " .. action .. " (" .. vim.fs.basename(root) .. ")",
-			cmd = command(root, { action }, { serial = action == "flash" }),
+			cmd = command(root, actions, { serial = serial }),
+			-- Keep the same interactive terminal and its scrollback on watcher restarts.
+			strategy = monitor and { "jobstart", use_terminal = true, preserve_output = true } or nil,
 			cwd = root,
 			components = {
 				{ "on_output_quickfix", open = false },
@@ -97,7 +105,23 @@ function M.task(action)
 				end
 			end)
 		end
-		task:start()
+		-- Keep the monitor visible in a regular split without interrupting editing.
+		-- Watcher restarts reuse this buffer and do not open additional windows.
+		if task:start() and monitor then
+			local editor = vim.api.nvim_get_current_win()
+			local width = vim.api.nvim_win_get_width(editor)
+			local height = vim.api.nvim_win_get_height(editor)
+			-- Terminal cells are roughly twice as tall as they are wide.
+			-- Use a side split only when both panes will have enough columns.
+			if width >= 150 and width >= 3 * height then
+				task:open_output("vertical")
+				vim.api.nvim_win_set_width(0, math.floor(width / 3))
+			else
+				task:open_output("horizontal")
+				vim.api.nvim_win_set_height(0, math.max(1, math.floor(height / 3)))
+			end
+			vim.api.nvim_set_current_win(editor)
+		end
 	end)
 end
 
