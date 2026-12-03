@@ -41,6 +41,10 @@ return {
 					buffer = event.buf,
 					desc = "Close task output",
 				})
+				vim.keymap.set("t", "<Esc><Esc>", "<C-\\><C-n>", {
+					buffer = event.buf,
+					desc = "Exit terminal mode",
+				})
 			end,
 		})
 	end,
