@@ -3,6 +3,8 @@
 ----------------
 
 hl.config({
+	-- Do not promote newly mapped top layers over an existing fullscreen window.
+	layers = { allow_new_top_layers_over_existing_fullscreen = false },
 	misc = {
 		force_default_wallpaper         = 0,
 		disable_hyprland_logo           = true,
