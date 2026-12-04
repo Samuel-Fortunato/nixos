@@ -535,12 +535,12 @@
         "lockscreen-login-box@HDMI-A-2" = {
           "box_height" = 196.0;
           "box_width" = 720.0;
-          "cx" = 960.0;
-          "cy" = 861.6;
+          "cx" = 1920.0;
+          "cy" = 1723.2;
           "enabled" = true;
           "output" = "HDMI-A-2";
-          "placement_height" = 1080.0;
-          "placement_width" = 1920.0;
+          "placement_height" = 2160.0;
+          "placement_width" = 3840.0;
           "rotation" = 0.0;
           "settings" = {
             "background_color" = "surface_container";
