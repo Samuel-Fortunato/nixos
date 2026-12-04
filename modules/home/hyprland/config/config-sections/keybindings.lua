@@ -181,17 +181,6 @@ hl.bind(mainMod .. "+V", hl.dsp.exec_cmd(noctalia .. "panel-toggle clipboard"))
 hl.bind(mainMod .. "+T", hl.dsp.exec_cmd(noctalia .. "panel-toggle ashur-d/wallpaper-widget:hub"))
 hl.bind(mainMod .. "+P", hl.dsp.exec_cmd(noctalia .. "panel-toggle omerfuyar/screen-control:panel"))
 
--- Control center: double-tap Super to open, single tap to close
-
-hl.bind(mainMod .. "+SUPER_l", hl.dsp.submap("double-click"), { release = true })
-hl.bind(mainMod .. "+SUPER_l", hl.dsp.exec_cmd("noctalia-bar-peek panel-close"), { release = true })
-hl.bind(mainMod .. "+SUPER_l", hl.dsp.exec_cmd("sleep 0.4 && hyprctl dispatch 'hl.dsp.submap(\"reset\")'"),
-	{ release = true })
-
-hl.define_submap("double-click", function()
-	hl.bind(mainMod .. "+SUPER_l", hl.dsp.exec_cmd("noctalia-bar-peek panel-open"), { release = true })
-end)
-
 -- Notifications
 hl.bind(mainMod .. "+PERIOD", hl.dsp.exec_cmd(noctalia .. "notification-clear-active"))
 hl.bind(mainMod .. "+SHIFT+PERIOD", hl.dsp.exec_cmd(noctalia .. "notification-invoke-latest"))
@@ -204,15 +193,5 @@ hl.bind(mainMod .. "+comma", hl.dsp.exec_cmd(noctalia .. "settings-toggle"))
 
 hl.bind("ALT + Tab", hl.dsp.exec_cmd(noctalia .. "window-switcher hold"))
 hl.bind("CTRL + ESCAPE", hl.dsp.exec_cmd(noctalia .. "panel-toggle control-center system"))
-hl.bind(mainMod .. " + BACKSLASH", hl.dsp.exec_cmd("noctalia-bar-peek toggle"))
-
--- Reveal the bar above windows while Left Super is held, even if manually hidden.
-hl.on("input.keyboard.key", function(keycode, _, state)
-	if keycode ~= 133 then return end -- Left Super
-
-	if state == 1 then
-		hl.exec_cmd("noctalia-bar-peek press")
-	elseif state == 0 then
-		hl.exec_cmd("noctalia-bar-peek release")
-	end
-end)
+-- Ordered Super, manual bar visibility, and fullscreen transitions.
+require("config-sections.bar-peek")
