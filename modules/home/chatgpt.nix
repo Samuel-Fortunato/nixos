@@ -18,8 +18,8 @@ let
           ''
             # Allow the second instance to request a fresh window instead of focusing one.
             replaceInBundle 1 \
-              'te=async(e,t)=>{try{let r=eM.getPrimaryWindow()??await eB("/")' \
-              'te=async(e,t,fresh=!1)=>{try{let r=(fresh?null:eM.getPrimaryWindow())??await eB("/")'
+              'te=async(e,t)=>{try{let r=eM.getPrimaryWindow()??await eL("/")' \
+              'te=async(e,t,fresh=!1)=>{try{let r=(fresh?null:eM.getPrimaryWindow())??await eL("/")'
 
             # Preserve deep-link and file handling before checking the new flag.
             replaceInBundle 1 \
