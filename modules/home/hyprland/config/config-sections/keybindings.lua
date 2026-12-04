@@ -184,12 +184,12 @@ hl.bind(mainMod .. "+P", hl.dsp.exec_cmd(noctalia .. "panel-toggle omerfuyar/scr
 -- Control center: double-tap Super to open, single tap to close
 
 hl.bind(mainMod .. "+SUPER_l", hl.dsp.submap("double-click"), { release = true })
-hl.bind(mainMod .. "+SUPER_l", hl.dsp.exec_cmd(noctalia .. "panel-close control-center"), { release = true })
+hl.bind(mainMod .. "+SUPER_l", hl.dsp.exec_cmd("noctalia-bar-peek panel-close"), { release = true })
 hl.bind(mainMod .. "+SUPER_l", hl.dsp.exec_cmd("sleep 0.4 && hyprctl dispatch 'hl.dsp.submap(\"reset\")'"),
 	{ release = true })
 
 hl.define_submap("double-click", function()
-	hl.bind(mainMod .. "+SUPER_l", hl.dsp.exec_cmd(noctalia .. "panel-open control-center"), { release = true })
+	hl.bind(mainMod .. "+SUPER_l", hl.dsp.exec_cmd("noctalia-bar-peek panel-open"), { release = true })
 end)
 
 -- Notifications
@@ -204,15 +204,15 @@ hl.bind(mainMod .. "+comma", hl.dsp.exec_cmd(noctalia .. "settings-toggle"))
 
 hl.bind("ALT + Tab", hl.dsp.exec_cmd(noctalia .. "window-switcher hold"))
 hl.bind("CTRL + ESCAPE", hl.dsp.exec_cmd(noctalia .. "panel-toggle control-center system"))
-hl.bind(mainMod .. " + BACKSLASH", hl.dsp.exec_cmd(noctalia .. "bar-toggle"))
+hl.bind(mainMod .. " + BACKSLASH", hl.dsp.exec_cmd("noctalia-bar-peek toggle"))
 
--- Show the bar above fullscreen windows while Left Super is held.
+-- Reveal the bar above windows while Left Super is held, even if manually hidden.
 hl.on("input.keyboard.key", function(keycode, _, state)
 	if keycode ~= 133 then return end -- Left Super
 
 	if state == 1 then
-		hl.exec_cmd(noctalia .. "bar-layer-set overlay")
+		hl.exec_cmd("noctalia-bar-peek press")
 	elseif state == 0 then
-		hl.exec_cmd(noctalia .. "bar-layer-set auto")
+		hl.exec_cmd("noctalia-bar-peek release")
 	end
 end)
