@@ -47,5 +47,23 @@ return {
 				enabled = false,
 			},
 		},
+		views = {
+			confirm = {
+				win_options = {
+					wrap = true,
+					linebreak = false,
+				},
+			},
+			popup = {
+				size = {
+					width = "auto",
+					height = "auto",
+				},
+				win_options = {
+					wrap = true,
+					linebreak = false,
+				},
+			},
+		},
 	},
 }
