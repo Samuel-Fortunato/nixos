@@ -18,12 +18,18 @@
             url = "*/";
             use = ["open" "reveal" "edit"];
           }
-        ] ++ lib.optional config.my.modules.xdg.enable
+        ] ++ lib.optionals config.my.modules.xdg.enable [
           # Website shortcuts
           {
             url = "*.desktop";
             use = ["desktop-link" "edit"];
-          };
+          }
+          # HTML documents
+          {
+            url = "*.{html,htm,xhtml}";
+            use = ["open" "edit"];
+          }
+        ];
 
         # Offer only openers whose corresponding modules are enabled.
         opener = lib.optionalAttrs config.my.modules.neovim.enable {
