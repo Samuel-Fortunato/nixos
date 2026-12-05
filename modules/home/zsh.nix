@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }: {
   options.my.modules.zsh.enable = lib.mkEnableOption "Zsh configuration";
@@ -34,16 +35,16 @@
 
       # Interactive shell initialization
       initContent = ''
-        if [[ -o interactive ]] && command -v fastfetch >/dev/null 2>&1; then
-		    fastfetch
-        fi
+                if [[ -o interactive ]] && command -v fastfetch >/dev/null 2>&1; then
+        		    fastfetch
+                fi
 
-        setopt interactivecomments
+                setopt interactivecomments
 
-        bindkey -M viins 'jk' vi-cmd-mode
+                bindkey -M viins 'jk' vi-cmd-mode
 
-        # Enable Bash-like relative path completion
-        zstyle ':completion:*' special-dirs true
+                # Enable Bash-like relative path completion
+                zstyle ':completion:*' special-dirs true
       '';
 
       # Everyday command shortcuts
@@ -87,6 +88,23 @@
     programs.fzf = {
       enable = true;
       enableZshIntegration = true;
+
+      fileWidget.zsh = {
+        command = "${pkgs.fd}/bin/fd --type f --type d --color never";
+
+        options = [
+          "--prompt 'Files> '"
+          "--header 'Alt+H: Toggle hidden files'"
+
+          "--bind 'alt-h:transform:${pkgs.writeShellScript "fzf-toggle-hidden" ''
+            if [ "$FZF_PROMPT" = "Files> " ]; then
+              echo "change-prompt(Hidden> )+reload(${pkgs.fd}/bin/fd --type f --type d --color never --hidden --exclude .git --exclude .cache)"
+            else
+              echo "change-prompt(Files> )+reload(${pkgs.fd}/bin/fd --type f --type d --color never)"
+            fi
+          ''}'"
+        ];
+      };
     };
 
     programs.bat.enable = true;
