@@ -30,6 +30,19 @@ let
         ]
         old.postPatch;
 
+    # Use native Wayland for all ChatGPT launches, including terminal launches.
+    # Keep GPU acceleration enabled and leave other Electron apps unchanged.
+    postFixup = let
+      wrapperAnchor = "--set CHATGPT_EXECUTABLE";
+    in
+      assert lib.assertMsg
+        (builtins.length (lib.splitString wrapperAnchor old.postFixup) == 2)
+        "ChatGPT: upstream launcher wrapper changed; review the Wayland flag.";
+      builtins.replaceStrings
+        [ wrapperAnchor ]
+        [ "--add-flags --ozone-platform=wayland --set CHATGPT_EXECUTABLE" ]
+        old.postFixup;
+
     # Keep the original desktop entry, including its icon and MIME associations.
     postInstall = (old.postInstall or "") + ''
       substituteInPlace "$out/share/applications/chatgpt.desktop" \
