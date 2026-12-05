@@ -69,6 +69,10 @@ for i = 1, 10 do
 		hl.dsp.window.move({ workspace = i }))
 end
 
+-- Toggle between the two most recently used workspaces
+hl.config({ binds = { allow_workspace_cycles = true } })
+hl.bind(mainMod .. " + Tab", hl.dsp.focus({ workspace = "previous" }))
+
 -- Next empty workspace
 hl.bind(mainMod .. " + apostrophe",
 	hl.dsp.focus({ workspace = "emptym" }))
