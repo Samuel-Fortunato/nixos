@@ -11,9 +11,16 @@ return {
 	},
 	event = { "InsertEnter", "CmdlineEnter" },
 
-	-- v2's supported Rust fuzzy matcher build method.
+	-- Keep lazy.nvim waiting cooperatively while Blink builds its native library.
 	build = function()
-		require("blink.cmp").build():pwait()
+		local async = require("lazy.async")
+		local task = require("blink.cmp").build()
+		local status = require("blink.lib.task").STATUS
+		while task.status == status.RUNNING do
+			async.sleep(50)
+		end
+		-- Already settled: wait() returns immediately or propagates the build error.
+		task:wait()
 	end,
 
 	opts = {
