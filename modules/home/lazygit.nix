@@ -19,6 +19,8 @@
       settings = {
         gui.nerdFontsVersion = "3";
 
+        notARepository = "skip";
+
         git.diffRenderers = [
           {
             command = ''
