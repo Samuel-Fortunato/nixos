@@ -1,12 +1,9 @@
 local function setup()
-	ps.sub("ind-sort", function(opt)
-		local cwd = cx.active.current.cwd
-		if cwd:ends_with("Downloads") then
-			opt.by, opt.reverse, opt.dir_first = "mtime", true, false
-		else
-			-- opt.by, opt.reverse, opt.dir_first = "natural", false, true
+	-- Apply the default only when entering Downloads, not on subsequent sorts.
+	ps.sub("cd", function()
+		if cx.active.current.cwd:ends_with("Downloads") then
+			ya.emit("sort", { "mtime", reverse = true, dir_first = false })
 		end
-		return opt
 	end)
 end
 
