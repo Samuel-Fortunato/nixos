@@ -1016,7 +1016,6 @@
         ];
         "community_ids" = [
           "neovim"
-          "zathura"
           "hyprtoolkit"
           "fzf"
         ];
@@ -1077,6 +1076,21 @@
             "output_path_dynamic" = "";
             "post_action" = "";
             "post_hook" = "pkill -SIGUSR1 nvim";
+            "pre_hook" = "";
+          };
+          "zathura_live" = {
+            "compare_to" = "";
+            "enabled" = true;
+            "hook_async" = false;
+            "index" = 70;
+            "input_path" = "~/.config/noctalia/templates/zathura-live";
+            "output_path" = [
+              "~/.config/zathura/noctaliarc"
+              "~/.config/zathura/theme/zathurarc"
+            ];
+            "output_path_dynamic" = "";
+            "post_action" = "";
+            "post_hook" = "$HOME/.nix-profile/bin/noctalia-zathura-live";
             "pre_hook" = "";
           };
         };

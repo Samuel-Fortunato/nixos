@@ -23,6 +23,19 @@
     '';
   };
 
+  zathuraLive = pkgs.writeShellApplication {
+    name = "noctalia-zathura-live";
+    runtimeInputs = [pkgs.systemd pkgs.gawk];
+    text = ''
+      themeDir="''${XDG_CONFIG_HOME:-$HOME/.config}/zathura/theme"
+      [ -f "$themeDir/zathurarc" ] || exit 0
+      while IFS= read -r id; do
+        busctl --user call "$id" /org/pwmt/zathura org.pwmt.zathura \
+          SourceConfigFromDirectory s "$themeDir" || true
+      done < <(busctl --user --no-legend list | awk '$1 ~ /^org\.pwmt\.zathura\.PID-[0-9]+$/ {print $1}')
+    '';
+  };
+
   uuctl-noctalia = pkgs.writeShellScriptBin "uuctl" ''
     exec ${pkgs.uwsm}/bin/uuctl "$@" noctalia dmenu -p
   '';
@@ -73,9 +86,13 @@ in {
     xdg.configFile."noctalia/templates/gtk4-live.css".source = "${config.programs.noctalia.package}/share/noctalia/assets/templates/gtk/gtk4.css";
     xdg.configFile."noctalia/templates/hyprland-live.lua".source = "${config.programs.noctalia.package}/share/noctalia/assets/templates/hyprland/hyprland.lua";
 
+    # Load only palette settings into running Zathura instances.
+    xdg.configFile."noctalia/templates/zathura-live".source = ./zathura-live.template;
+
     # Runtime helpers and dependencies of installed community plugins
     home.packages = with pkgs; [
       gtkLive
+      zathuraLive
 
       # uuctl via noctalia menu
       uuctl-noctalia
