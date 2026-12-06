@@ -30,6 +30,16 @@ let
         ]
         old.postPatch;
 
+    # Recover interrupted SQLite transactions before the upstream launcher runs.
+    passthru = old.passthru // {
+      launcher = pkgs.writeShellScriptBin "chatgpt-launcher" ''
+        if [[ -f "''${CODEX_HOME:-$HOME/.codex}/.codex-global-state.sqlite-journal" ]]; then
+          ${pkgs.python3}/bin/python3 ${./chatgpt-recover-sqlite.py} || true
+        fi
+        exec ${lib.getExe' old.passthru.launcher "chatgpt-launcher"} "$@"
+      '';
+    };
+
     # Use native Wayland for all ChatGPT launches, including terminal launches.
     # Keep GPU acceleration enabled and leave other Electron apps unchanged.
     postFixup = let
