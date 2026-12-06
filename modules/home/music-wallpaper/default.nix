@@ -23,6 +23,14 @@
     '';
   };
 
+  artworkBridge = pkgs.writeShellApplication {
+    name = "noctalia-youtube-artwork-bridge";
+    runtimeInputs = [pkgs.python3];
+    text = ''
+      exec python3 ${./artwork_bridge.py} "$@"
+    '';
+  };
+
   selectorArt =
     pkgs.runCommand "noctalia-wallpaper-mode-selectors"
     {
@@ -49,6 +57,16 @@ in {
       musicWallpaper
       pkgs.playerctl
     ];
+
+    xdg.configFile."google-chrome/NativeMessagingHosts/org.noctalia.music_artwork.json".text =
+      builtins.toJSON {
+        name = "org.noctalia.music_artwork";
+        description = "Noctalia YouTube Music artwork bridge";
+        path = "${artworkBridge}/bin/noctalia-youtube-artwork-bridge";
+        type = "stdio";
+        allowed_origins = ["chrome-extension://onkigkobinmghncikdiggpnfllceifal/"];
+      };
+    xdg.configFile."noctalia/youtube-music-extension".source = ./youtube-music-extension;
 
     # These are selectable entries in Noctalia's existing wallpaper directory.
     home.file."Pictures/Wallpapers/00-music-theme.png".source = "${selectorArt}/00-music-theme.png";

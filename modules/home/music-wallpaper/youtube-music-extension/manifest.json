@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Noctalia YouTube Music Artwork",
+  "version": "1.0",
+  "description": "Passes current YouTube Music artwork to the local wallpaper service.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuR4R/5hZa7S3uGN2Z+rxtg4mCryOHOej4zRGFYaHqMOlw2u6T8ZOoxMDfGzj5MkLFGlRqnJgP6zZpgX34lLgZZ5xLoAYvEe49uTuc/fLRlVpqTyOPAwSUCS8l+yHBtqpyVKaNzENFvs4CiwdmV5kQqKyFuLsX+XWWaAnQFqMyrV/AtBeMGU2W/1NrFYS3zGxTzFQ5o4h9Z1gc2eEL3rEPLRAA2Lr/FnMcaxduODZAGzfhbwNuVNdwAxcefFTYM67r7peiItQlfrrfuUFk+F7qD370pm+ffzSCCGVyX4Oh6Z8h1C4JGVFcmgLap3Erdz+Te3YD3JNTpOzed+Nw4fAvwIDAQAB",
+  "permissions": [
+    "nativeMessaging",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://music.youtube.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://music.youtube.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

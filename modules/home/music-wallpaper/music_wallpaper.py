@@ -519,6 +519,56 @@ def download_artwork(url: str, signature: str) -> Image.Image | None:
         return None
 
 
+def youtube_artwork_urls(data: dict[str, str]) -> list[str]:
+    if not data.get("player", "").lower().startswith("chromium"):
+        return []
+    try:
+        payload = json.loads((RUNTIME_DIR / "youtube-artwork.json").read_text())
+        if not 0 <= time.time() - payload["time"] <= 25:
+            return []
+        for field in ("title", "artist"):
+            if data.get(field, "").strip().casefold() != payload[field].strip().casefold():
+                return []
+        result = []
+        for url in payload["urls"]:
+            parsed = urllib.parse.urlsplit(url)
+            host = parsed.hostname or ""
+            if parsed.scheme != "https" or parsed.username or parsed.password or parsed.port not in (None, 443):
+                continue
+            if host.endswith((".googleusercontent.com", ".ggpht.com")):
+                path = parsed.path.rsplit("=", 1)[0] + "=s1600"
+                result.append(parsed._replace(path=path).geturl())
+                result.append(url)
+            elif host in {"i.ytimg.com", "img.youtube.com"}:
+                path = parsed.path.rsplit("/", 1)[0]
+                for variant in ("maxresdefault.jpg", "sddefault.jpg", "hqdefault.jpg"):
+                    result.append(parsed._replace(path=path + "/" + variant, query="").geturl())
+                result.append(url)
+        return list(dict.fromkeys(result))
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        return []
+
+
+def resolve_artwork(data: dict[str, str], signature: str) -> Image.Image | None:
+    original = download_artwork(data["art"], signature)
+    urls = youtube_artwork_urls(data)
+    if not urls:
+        return original
+    best = original
+    for url in urls[:8]:
+        key = hashlib.sha256(url.encode()).hexdigest()
+        candidate = download_artwork(url, key)
+        if candidate is None or min(candidate.size) < 120:
+            continue
+        if best is None or min(candidate.size) > min(best.size):
+            best = candidate
+        if min(candidate.size) >= 500:
+            break
+    if best is not None:
+        log(f"YouTube Music artwork: {original.size if original else None} -> {best.size}")
+    return best
+
+
 def compose_wallpaper(artwork: Image.Image) -> Image.Image:
     width, height = screen_size()
     background = ImageOps.fit(artwork, (width, height), method=Image.Resampling.LANCZOS)
@@ -532,22 +582,23 @@ def compose_wallpaper(artwork: Image.Image) -> Image.Image:
     cover_size = min(int(width * 0.36), int(height * 0.58))
     cover_size = max(260, cover_size)
     cover_size = min(cover_size, width - 100, height - 100)
-    cover = ImageOps.fit(
+    cover = ImageOps.contain(
         artwork, (cover_size, cover_size), method=Image.Resampling.LANCZOS
     ).convert("RGBA")
+    cover_width, cover_height = cover.size
     radius = max(14, cover_size // 35)
     mask = Image.new("L", cover.size, 0)
     ImageDraw.Draw(mask).rounded_rectangle(
-        (0, 0, cover_size - 1, cover_size - 1), radius=radius, fill=255
+        (0, 0, cover_width - 1, cover_height - 1), radius=radius, fill=255
     )
     cover.putalpha(mask)
 
-    x = (width - cover_size) // 2
-    y = (height - cover_size) // 2
+    x = (width - cover_width) // 2
+    y = (height - cover_height) // 2
     shadow_layer = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    shadow_mask = Image.new("L", (cover_size + 56, cover_size + 56), 0)
+    shadow_mask = Image.new("L", (cover_width + 56, cover_height + 56), 0)
     ImageDraw.Draw(shadow_mask).rounded_rectangle(
-        (24, 24, cover_size + 31, cover_size + 31), radius=radius + 4, fill=175
+        (24, 24, cover_width + 31, cover_height + 31), radius=radius + 4, fill=175
     )
     shadow_mask = shadow_mask.filter(
         ImageFilter.GaussianBlur(max(12, cover_size // 20))
@@ -555,7 +606,7 @@ def compose_wallpaper(artwork: Image.Image) -> Image.Image:
     shadow_layer.paste((0, 0, 0, 235), (x - 28, y - 28), shadow_mask)
     background = Image.alpha_composite(background, shadow_layer)
 
-    border = Image.new("RGBA", (cover_size + 10, cover_size + 10), (0, 0, 0, 0))
+    border = Image.new("RGBA", (cover_width + 10, cover_height + 10), (0, 0, 0, 0))
     border_mask = Image.new("L", border.size, 0)
     ImageDraw.Draw(border_mask).rounded_rectangle(
         (0, 0, border.width - 1, border.height - 1), radius=radius + 2, fill=255
@@ -647,11 +698,18 @@ def clean_art_cache(keep: int = 50) -> None:
         pass
 
 
-def update_music_wallpaper(data: dict[str, str]) -> bool:
+def track_identity(data: dict[str, str]) -> str:
     identity = "\0".join(
         data.get(key, "")
         for key in ("player", "trackid", "url", "artist", "title", "art")
     )
+    if data.get("player", "").lower().startswith("chromium"):
+        identity += "\0aspect-v2\0" + "\0".join(youtube_artwork_urls(data))
+    return identity
+
+
+def update_music_wallpaper(data: dict[str, str]) -> bool:
+    identity = track_identity(data)
     signature = hashlib.sha256(identity.encode("utf-8", "replace")).hexdigest()
     target = RENDERS_DIR / f"track-{signature[:24]}.png"
     RENDERS_DIR.mkdir(parents=True, exist_ok=True)
@@ -668,7 +726,7 @@ def update_music_wallpaper(data: dict[str, str]) -> bool:
         rendered = None
 
     if rendered is None:
-        art = download_artwork(data["art"], signature)
+        art = resolve_artwork(data, signature)
         if art is None:
             return False
         rendered = compose_wallpaper(art)
@@ -692,10 +750,7 @@ def music_monitor() -> None:
         selected = active_playing_player()
         if selected:
             player, data = selected
-            identity = "\0".join(
-                data.get(key, "")
-                for key in ("player", "trackid", "url", "artist", "title", "art")
-            )
+            identity = track_identity(data)
             signature = hashlib.sha256(identity.encode("utf-8", "replace")).hexdigest()
             if signature != last_attempted:
                 last_attempted = signature
