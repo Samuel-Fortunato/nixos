@@ -3,6 +3,7 @@
 
 import datetime as dt
 import math
+import json
 import runpy
 import os
 from pathlib import Path
@@ -195,6 +196,54 @@ def normalize_monitor(value, monitor_name: str):
     return value
 
 
+def read_baseline_settings(baseline: Path):
+    # The generated Nix snapshot exposes its settings independently of the
+    # restore script. A stub avoids importing Nixpkgs or building a derivation.
+    expression = (
+        "(import (builtins.toPath " + nix_string(str(baseline.absolute()))
+        + ") { pkgs.writeShellScriptBin = _: _: {}; }).settings"
+    )
+    result = subprocess.run(
+        ["nix-instantiate", "--eval", "--strict", "--json", "--expr", expression],
+        capture_output=True, text=True, check=True,
+    )
+    return json.loads(result.stdout)
+
+
+def normalize_widget_geometry(settings, previous):
+    """Express widget centers in the last observed declarative coordinate space."""
+    def number(value):
+        return type(value) in (float, int) and math.isfinite(value)
+
+    for section in ("desktop_widgets", "lockscreen_widgets"):
+        incoming = settings.get(section, {}).get("widget", {})
+        reference = previous.get(section, {}).get("widget", {})
+        for key, widget in incoming.items():
+            old = reference.get(key)
+            if not isinstance(widget, dict) or not isinstance(old, dict):
+                continue
+            # A new widget, different widget type, or explicit output move
+            # establishes its own reference geometry.
+            if any(widget.get(field) != old.get(field) for field in ("output", "type")):
+                continue
+            axes = (("cx", "placement_width"), ("cy", "placement_height"))
+            if not all(
+                number(item.get(center)) and number(item.get(size)) and item[size] > 0
+                for item in (widget, old) for center, size in axes
+            ):
+                continue
+            for center, size in axes:
+                normalized = widget[center] / widget[size] * old[size]
+                # Ignore subpixel noise, not meaningful user positioning.
+                widget[center] = (
+                    old[center] if math.isclose(normalized, old[center],
+                        rel_tol=0, abs_tol=0.01) else float(normalized)
+                )
+                widget[size] = old[size]
+            # Box sizes and rotation are intentionally not normalized: they
+            # are widget settings, not the reference output dimensions.
+
+
 def main(source: Path, target: Path, monitor_name: str, formatter_config: Path, baseline: Path, helper: Path, auto_base=None):
     if target.name != "config.nix":
         raise ValueError("Exporter may only write config.nix")
@@ -229,6 +278,7 @@ def main(source: Path, target: Path, monitor_name: str, formatter_config: Path, 
     if auto_base:
         exclude_automatic_plugin_toggle(settings, auto_base)
     settings = normalize_monitor(settings, monitor_name)
+    normalize_widget_geometry(settings, read_baseline_settings(baseline))
     content = HEADER + nix_value(settings, 1) + FOOTER
 
     # Format and validate the snapshot before replacing the generated file.
