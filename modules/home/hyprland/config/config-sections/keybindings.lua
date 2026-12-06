@@ -170,8 +170,9 @@ for key, transform in pairs({ Down = 0, Right = 1, Up = 2, Left = 3 }) do
 end
 
 -- Application launchers and screenshots
-hl.bind(mainMod .. " + ccedilla", hl.dsp.exec_cmd(prog.browser))
-hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(prog.terminal))
+hl.bind(mainMod .. " + BACKSPACE", hl.dsp.exec_cmd(prog.terminal))
+hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(prog.chatgpt))
+hl.bind(mainMod .. " + SHIFT + RETURN", hl.dsp.exec_cmd(prog.browser))
 hl.bind("XF86Calculator", hl.dsp.exec_cmd(prog.calculator))
 hl.bind("PRINT", hl.dsp.exec_cmd(noctalia .. "screenshot-region"))
 hl.bind("CTRL + PRINT", hl.dsp.exec_cmd(noctalia .. "screenshot-fullscreen pick"))
