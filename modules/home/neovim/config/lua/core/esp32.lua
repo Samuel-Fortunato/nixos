@@ -31,7 +31,7 @@ function M.projects(base)
 	return candidates
 end
 
-local function with_project(callback)
+function M.with_project(callback)
 	if vim.fn.executable("idf.py") ~= 1 then
 		vim.notify("ESP-IDF: start Neovim inside the development environment.", vim.log.levels.WARN)
 		return
@@ -79,7 +79,7 @@ function M.task(actions)
 	local action = table.concat(actions, " ")
 	local monitor = vim.tbl_contains(actions, "monitor")
 	local serial = monitor or vim.tbl_contains(actions, "flash") or vim.tbl_contains(actions, "app-flash")
-	with_project(function(root)
+	M.with_project(function(root)
 		local refresh = action == "reconfigure"
 			or (action == "build" and not vim.uv.fs_stat(root .. "/build/compile_commands.json"))
 		local overseer = require("overseer")
@@ -126,7 +126,7 @@ function M.task(actions)
 end
 
 function M.terminal(actions, serial)
-	with_project(function(root)
+	M.with_project(function(root)
 		-- Serial monitor and menuconfig require a real interactive terminal.
 		require("snacks").terminal.toggle(command(root, actions, { serial = serial }), {
 			cwd = root,
@@ -136,7 +136,7 @@ function M.terminal(actions, serial)
 end
 
 function M.select_port()
-	with_project(function(root)
+	M.with_project(function(root)
 		local choices = { { label = "Automatic (idf.py chooses)" } }
 		local scan = vim.uv.fs_scandir("/dev")
 		if scan then
