@@ -52,7 +52,7 @@
 
          # Espressif USB Serial/JTAG
          SUBSYSTEM=="usb", ATTR{idVendor}=="303a", ATTR{idProduct}=="1001", \
-           TAG+="uaccess"
+           MODE="0660", GROUP="dialout"
       '';
    };
 
