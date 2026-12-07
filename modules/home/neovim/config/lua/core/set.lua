@@ -54,6 +54,17 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
+-- Match nixfmt indentation without changing other filetypes.
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = "nix",
+	callback = function()
+		vim.opt_local.expandtab = true
+		vim.opt_local.tabstop = 3
+		vim.opt_local.shiftwidth = 3
+		vim.opt_local.softtabstop = 3
+	end,
+})
+
 -- Highlight when yanking
 vim.api.nvim_create_autocmd('TextYankPost', {
 	desc = "Highlight text after yanking",

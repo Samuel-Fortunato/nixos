@@ -23,7 +23,7 @@
 
         # Formatters and linters
         ruff
-        alejandra
+        nixfmt
         astyle
         shfmt
 
@@ -61,8 +61,5 @@
         CommentFormat: Doxygen
     '';
 
-    xdg.configFile."alejandra/alejandra.toml".text = ''
-      indentation = "Tabs"
-    '';
   };
 }
