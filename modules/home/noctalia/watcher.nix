@@ -25,21 +25,15 @@
     then config.programs.noctalia.package
     else pkgs.noctalia;
 
-  # Keep exported Nix formatting consistent with the checked-in settings.
-  formatterConfig = pkgs.writeText "noctalia-alejandra.toml" ''
-    indentation = "TwoSpaces"
-  '';
-
   # Export GUI edits while reconciling against the last applied settings.
   exporter = pkgs.writeShellApplication {
     name = "noctalia-settings-export";
-    runtimeInputs = [pkgs.python3 pkgs.nix pkgs.alejandra pkgs.git noctaliaPackage];
+    runtimeInputs = [pkgs.python3 pkgs.nix pkgs.nixfmt pkgs.git noctaliaPackage];
     text = ''
       exec python3 ${./export-settings.py} \
         ${lib.escapeShellArg "${stateDir}/settings.toml"} \
         ${lib.escapeShellArg "${repoPath}/modules/home/noctalia/config.nix"} \
         ${lib.escapeShellArg monitorName} \
-        ${formatterConfig} \
         ${lib.escapeShellArg "${syncDir}/config.nix"} \
         ${./sync-state.py} \
         ${lib.escapeShellArg (if config.my.modules.noctalia.screenControl.autoToggle && config.my.modules.hyprland.enable then "${config.xdg.configHome}/noctalia/config.toml" else "")}

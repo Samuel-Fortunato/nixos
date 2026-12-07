@@ -244,7 +244,7 @@ def normalize_widget_geometry(settings, previous):
             # are widget settings, not the reference output dimensions.
 
 
-def main(source: Path, target: Path, monitor_name: str, formatter_config: Path, baseline: Path, helper: Path, auto_base=None):
+def main(source: Path, target: Path, monitor_name: str, baseline: Path, helper: Path, auto_base=None):
     if target.name != "config.nix":
         raise ValueError("Exporter may only write config.nix")
     if not monitor_name or monitor_name == MONITOR_PLACEHOLDER:
@@ -288,7 +288,7 @@ def main(source: Path, target: Path, monitor_name: str, formatter_config: Path, 
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
             f.write(content)
         os.chmod(tmp, 0o600)
-        subprocess.run(["alejandra", "--quiet", "--experimental-config", str(formatter_config), str(tmp)], check=True)
+        subprocess.run(["nixfmt", "--quiet", "--indent=3", "--width=100", str(tmp)], check=True)
         subprocess.run(["nix-instantiate", "--parse", str(tmp)], check=True,
                        stdout=subprocess.DEVNULL)
         if source.read_bytes() != data:
@@ -303,9 +303,9 @@ def main(source: Path, target: Path, monitor_name: str, formatter_config: Path, 
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (7, 8):
-        sys.exit("Usage: export-settings.py SETTINGS_TOML CONFIG_NIX MONITOR_NAME FORMATTER_CONFIG BASELINE HELPER [AUTO_BASE_TOML]")
+    if len(sys.argv) not in (6, 7):
+        sys.exit("Usage: export-settings.py SETTINGS_TOML CONFIG_NIX MONITOR_NAME BASELINE HELPER [AUTO_BASE_TOML]")
     try:
-        main(Path(sys.argv[1]).expanduser(), Path(sys.argv[2]).expanduser(), sys.argv[3], Path(sys.argv[4]), Path(sys.argv[5]), Path(sys.argv[6]), Path(sys.argv[7]) if len(sys.argv) == 8 and sys.argv[7] else None)
+        main(Path(sys.argv[1]).expanduser(), Path(sys.argv[2]).expanduser(), sys.argv[3], Path(sys.argv[4]), Path(sys.argv[5]), Path(sys.argv[6]) if len(sys.argv) == 7 and sys.argv[6] else None)
     except Exception as exc:
         sys.exit(f"Noctalia export failed: {exc}")
