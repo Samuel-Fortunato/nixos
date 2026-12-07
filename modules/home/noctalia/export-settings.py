@@ -288,7 +288,7 @@ def main(source: Path, target: Path, monitor_name: str, baseline: Path, helper: 
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
             f.write(content)
         os.chmod(tmp, 0o600)
-        subprocess.run(["nixfmt", "--quiet", "--indent=3", "--width=100", str(tmp)], check=True)
+        subprocess.run(["nixfmt", "--indent=3", "--width=100", str(tmp)], check=True)
         subprocess.run(["nix-instantiate", "--parse", str(tmp)], check=True,
                        stdout=subprocess.DEVNULL)
         if source.read_bytes() != data:
