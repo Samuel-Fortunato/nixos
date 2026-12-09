@@ -1,68 +1,71 @@
 {
-  pkgs,
-  lib,
-  ...
-}: {
-  # Shared modules and profiles
-  imports =
-    builtins.filter (path: lib.hasSuffix ".nix" (toString path))
-    (
+   pkgs,
+   lib,
+   ...
+}:
+{
+   # Shared modules and profiles
+   imports = builtins.filter (path: lib.hasSuffix ".nix" (toString path)) (
       lib.filesystem.listFilesRecursive ./modules/nixos
       ++ lib.filesystem.listFilesRecursive ./profiles/nixos
-    );
+   );
 
-  # Nix and package management
-  nixpkgs.config.allowUnfree = true;
+   # Nix and package management
+   nixpkgs.config.allowUnfree = true;
 
-  nix = {
-    settings.experimental-features = [
-      "nix-command"
-      "flakes"
-    ];
+   nix = {
+      settings.experimental-features = [
+         "nix-command"
+         "flakes"
+      ];
 
-    gc = {
-      automatic = true;
-      dates = "weekly";
-      options = "--delete-older-than 30d";
-    };
-  };
+      gc = {
+         automatic = true;
+         dates = "weekly";
+         options = "--delete-older-than 30d";
+      };
 
-  # Boot and shutdown: show failed systemd units instead of successful status messages
-  boot.kernelParams = [
-    "systemd.show_status=error"
-    "rd.systemd.show_status=error"
-  ];
+      optimise = {
+         automatic = true;
+      };
+   };
 
-  # Localization
-  time.timeZone = "Europe/Lisbon";
-  i18n = {
-    defaultLocale = "en_US.UTF-8";
-    extraLocaleSettings.LC_TIME = "en_GB.UTF-8";
-  };
-  services.xserver.xkb.layout = "pt";
+   # Boot and shutdown: show failed systemd units instead of successful status messages
+   boot.kernelParams = [
+      "systemd.show_status=error"
+      "rd.systemd.show_status=error"
+   ];
 
-  # Users
-  users = {
-    defaultUserShell = pkgs.zsh;
+   # Localization
+   time.timeZone = "Europe/Lisbon";
+   i18n = {
+      defaultLocale = "en_US.UTF-8";
+      extraLocaleSettings.LC_TIME = "en_GB.UTF-8";
+   };
+   services.xserver.xkb.layout = "pt";
 
-    users.samuel = {
-      isNormalUser = true;
-      extraGroups = ["wheel"];
-    };
-  };
+   # Users
+   users = {
+      defaultUserShell = pkgs.zsh;
 
-  # Shell and editor
-  programs = {
-    zsh.enable = true;
+      users.samuel = {
+         isNormalUser = true;
+         extraGroups = [ "wheel" ];
+      };
+   };
 
-    neovim = {
-      enable = true;
-      defaultEditor = true;
-      viAlias = true;
-      vimAlias = true;
-    };
-  };
+   # Shell and editor
+   programs = {
+      zsh.enable = true;
 
-  # Expose Zsh site functions and completions in the system profile
-  environment.pathsToLink = ["/share/zsh"];
+      neovim = {
+         enable = true;
+         defaultEditor = true;
+         viAlias = true;
+         vimAlias = true;
+      };
+   };
+
+   # Expose Zsh site functions and completions in the system profile
+   environment.pathsToLink = [ "/share/zsh" ];
 }
