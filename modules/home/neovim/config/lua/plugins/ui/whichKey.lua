@@ -31,7 +31,6 @@ return {
 			{ "<leader>n", group = "Notifications", icon = "󰵅 " },
 			{ "<leader>b", group = "Buffers", icon = "󰈔 " },
 			{ "<leader>o", group = "Tasks" },
-			{ "<leader>d", group = "Debug" },
 			{ "<leader>l", group = "LSP", icon = "󰒋 " },
 			{ "<leader>s", group = "Sessions", icon = " " },
 			{ "<leader>E", group = "ESP32", icon = "󰍛 ", cond = function() return vim.fn.executable("idf.py") == 1 end },

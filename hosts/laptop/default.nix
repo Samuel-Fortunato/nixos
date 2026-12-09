@@ -49,10 +49,6 @@
          # LabJack U12
          SUBSYSTEM=="usb", ATTR{idVendor}=="0cd5", ATTR{idProduct}=="0001", \
            MODE="0660", GROUP="labjack"
-
-         # Espressif USB Serial/JTAG
-         SUBSYSTEM=="usb", ATTR{idVendor}=="303a", ATTR{idProduct}=="1001", \
-           MODE="0660", GROUP="dialout"
       '';
    };
 
