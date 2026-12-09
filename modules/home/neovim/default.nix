@@ -39,6 +39,8 @@
         ripgrep
         ghostscript
         fd
+        lazygit
+        trash-cli
       ];
     };
 
