@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  pkgs,
   ...
 }: {
   options.my.modules.zsh.enable = lib.mkEnableOption "Zsh configuration";
@@ -83,28 +82,6 @@
     programs.zoxide = {
       enable = true;
       enableZshIntegration = true;
-    };
-
-    programs.fzf = {
-      enable = true;
-      enableZshIntegration = true;
-
-      fileWidget.zsh = {
-        command = "${pkgs.fd}/bin/fd --type f --type d --color never";
-
-        options = [
-          "--prompt 'Files> '"
-          "--header 'Alt+H: Toggle hidden files'"
-
-          "--bind 'alt-h:transform:${pkgs.writeShellScript "fzf-toggle-hidden" ''
-            if [ "$FZF_PROMPT" = "Files> " ]; then
-              echo "change-prompt(Hidden> )+reload(${pkgs.fd}/bin/fd --type f --type d --color never --hidden --exclude .git --exclude .cache)"
-            else
-              echo "change-prompt(Files> )+reload(${pkgs.fd}/bin/fd --type f --type d --color never)"
-            fi
-          ''}'"
-        ];
-      };
     };
 
     programs.bat.enable = true;
