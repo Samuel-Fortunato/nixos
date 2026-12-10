@@ -22,9 +22,21 @@
         runtimeInputs = [pkgs.coreutils pkgs.util-linux pkgs.gawk pkgs.jq pkgs.ddcutil];
         text = ''
           monitor="$1"
-          serial="$2"
-          step="$3"
-          cache="$XDG_RUNTIME_DIR/hypr-ddc-brightness-$serial"
+          step="$2"
+
+          # Resolve the focused DRM connector to its current monitor EDID.
+          edid=""
+          for connector in /sys/class/drm/card*-"$monitor"; do
+            [[ -r "$connector/edid" && -r "$connector/status" ]] || continue
+            [[ $(cat "$connector/status") == connected ]] || continue
+            edid=$(od -An -v -tx1 -N128 "$connector/edid" | tr -d ' \n')
+            [[ ''${#edid} == 256 ]] && break
+          done
+          [[ ''${#edid} == 256 ]] || exit 1
+
+          # Keep cached brightness separate when a different monitor is plugged in.
+          cache_id=$(printf '%s' "$edid" | sha256sum | cut -d ' ' -f1)
+          cache="$XDG_RUNTIME_DIR/hypr-ddc-brightness-$monitor-$cache_id"
           exec 9>"$cache.lock"
           flock 9
 
@@ -33,7 +45,7 @@
           if [[ -f "$cache" ]] && (( now - $(stat -c %Y "$cache") < 15 )); then
             read -r value < "$cache"
           else
-            value=$(ddcutil --sn "$serial" --terse getvcp 10 | awk '$1 == "VCP" && $2 == "10" && $3 == "C" && $5 > 0 {printf "%.0f\n", 100*$4/$5}')
+            value=$(ddcutil --edid "$edid" --terse getvcp 10 | awk '$1 == "VCP" && $2 == "10" && $3 == "C" && $5 > 0 {printf "%.0f\n", 100*$4/$5}')
           fi
           [[ "$value" =~ ^[0-9]+$ ]] || exit 1
           value=$((value + step))

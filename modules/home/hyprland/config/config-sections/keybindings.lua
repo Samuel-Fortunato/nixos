@@ -123,7 +123,7 @@ local function adjust_brightness(up)
 		local monitor = hl.get_active_monitor()
 		if not monitor then return end
 
-		if monitor.name == "eDP-1" then
+		if monitor.name:match("^eDP%-") or monitor.name:match("^LVDS%-") or monitor.name:match("^DSI%-") then
 			local step = up and "5%+" or "5%-"
 
 			hl.exec_cmd(
@@ -131,9 +131,9 @@ local function adjust_brightness(up)
 				.. " | cut -d, -f4"
 				.. brightnessOsd
 			)
-		elseif monitor.name == "HDMI-A-2" then
+		else
 			local step = up and 5 or -5
-			hl.exec_cmd("hypr-ddc-brightness HDMI-A-2 RSKN21A003220 " .. step)
+			hl.exec_cmd(string.format("hypr-ddc-brightness %q %d", monitor.name, step))
 		end
 	end
 end
