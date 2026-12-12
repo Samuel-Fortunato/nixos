@@ -56,12 +56,5 @@
         fi
       '';
     };
-
-    # Personal documentation preference for all clangd projects.
-    xdg.configFile."clangd/config.yaml".text = ''
-      Documentation:
-        CommentFormat: Doxygen
-    '';
-
   };
 }

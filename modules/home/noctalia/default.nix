@@ -86,6 +86,9 @@ in {
     xdg.configFile."noctalia/templates/gtk4-live.css".source = "${config.programs.noctalia.package}/share/noctalia/assets/templates/gtk/gtk4.css";
     xdg.configFile."noctalia/templates/hyprland-live.lua".source = "${config.programs.noctalia.package}/share/noctalia/assets/templates/hyprland/hyprland.lua";
 
+    # Neovim consumes palette data without executing generated Lua.
+    xdg.configFile."noctalia/templates/neovim-base16.json".source = ./neovim-base16.json.template;
+
     # Load only palette settings into running Zathura instances.
     xdg.configFile."noctalia/templates/zathura-live".source = ./zathura-live.template;
 
