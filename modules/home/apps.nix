@@ -9,7 +9,6 @@
     # Command-line tools
     gh = pkgs.gh;
     btop = pkgs.btop;
-    tmux = pkgs.tmux;
 
     # File management
     thunar = pkgs.thunar;
