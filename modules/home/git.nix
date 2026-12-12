@@ -14,6 +14,7 @@
           user.name = "Samuel-Fortunato";
           user.email = "samff2006@gmail.com";
 
+          init.defaultBranch = "main";
           push.useForceIfIncludes = true;
         };
       };
