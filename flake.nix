@@ -121,6 +121,11 @@
             inherit nix-wrapper-modules;
          };
 
+         packages.x86_64-linux.kitty = import ./modules/home/kitty/package.nix {
+            pkgs = homePackages "x86_64-linux";
+            inherit nix-wrapper-modules;
+         };
+
          nixosConfigurations = nixpkgs.lib.mapAttrs (_: mkNixosHost) hosts;
          homeConfigurations = homeHosts;
       };
