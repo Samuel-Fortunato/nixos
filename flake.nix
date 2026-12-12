@@ -4,6 +4,11 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+    nix-wrapper-modules = {
+      url = "github:nix-community/nix-wrapper-modules";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -25,6 +30,7 @@
   outputs = {
     nixpkgs,
     home-manager,
+    nix-wrapper-modules,
     umbriel,
     nixos-wsl,
     minegrub-theme,
@@ -104,6 +110,7 @@
 
     packages.x86_64-linux.fastfetch = import ./modules/home/fastfetch/package.nix {
       pkgs = homePackages "x86_64-linux";
+      inherit nix-wrapper-modules;
     };
 
     nixosConfigurations = nixpkgs.lib.mapAttrs (_: mkNixosHost) hosts;
