@@ -5,9 +5,11 @@ return {
 
 	config = function()
 		local treesitter = require("nvim-treesitter")
+		local managed = vim.g.nix_info_plugin_name
+			and require(vim.g.nix_info_plugin_name).plugins.lazy["nvim-treesitter"] ~= nil
 
 		-- Parser used by Noice and Snacks Picker
-		if #vim.api.nvim_get_runtime_file("parser/regex.*", false) == 0 then
+		if not managed and #vim.api.nvim_get_runtime_file("parser/regex.*", false) == 0 then
 			treesitter.install({ "regex" })
 		end
 
@@ -49,6 +51,9 @@ return {
 				end
 				-- Parser isn't installed → install it, then start Tree-sitter.
 				if #vim.api.nvim_get_runtime_file("parser/" .. lang .. ".*", false) == 0 then
+				if managed then
+						return -- Add new parsers to plugins.nix, not the mutable runtime directory.
+					end
 					treesitter.install({ lang }):await(function(err, success)
 						if err or not success then
 							vim.notify(

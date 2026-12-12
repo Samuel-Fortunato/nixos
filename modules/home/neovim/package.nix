@@ -14,6 +14,12 @@ nix-wrapper-modules.wrappers.neovim.wrap {
        ruby.nvim-host.enable = false;
    };
 
+   # Let lazy.nvim load these immutable plugins without installing them.
+   specs = builtins.mapAttrs (pname: data: {
+      inherit pname data;
+      lazy = true;
+   }) (import ./plugins.nix { inherit pkgs; });
+
    runtimePkgs = with pkgs; [
       # Language servers
       lua-language-server
@@ -28,15 +34,8 @@ nix-wrapper-modules.wrappers.neovim.wrap {
       astyle
       shfmt
 
-      # Development and build tools
-      gcc
-      cargo
-      rustc
-      tree-sitter
-      pkg-config
-
       # Utilities
-      git # lazy.nvim bootstrap
+      git # Git integration
       ripgrep
       ghostscript
       fd
