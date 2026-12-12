@@ -110,7 +110,7 @@ function M.setup()
 				table.insert(cmd, "--query-driver=" .. table.concat(drivers, ","))
 			end
 			if root and M.project_root(root) == root then
-				local esp_config = vim.api.nvim_get_runtime_file("clangd/esp-idf.yaml", false)[1]
+				local esp_config = vim.api.nvim_get_runtime_file("lua/lsp_config/clangd/esp-idf.yaml", false)[1]
 				if esp_config then
 					table.insert(cmd, "--custom-config-file=" .. esp_config)
 				end
