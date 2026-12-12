@@ -102,6 +102,10 @@
         touch "$out"
       '');
 
+    packages.x86_64-linux.fastfetch = import ./modules/home/fastfetch/package.nix {
+      pkgs = homePackages "x86_64-linux";
+    };
+
     nixosConfigurations = nixpkgs.lib.mapAttrs (_: mkNixosHost) hosts;
     homeConfigurations = homeHosts;
   };
