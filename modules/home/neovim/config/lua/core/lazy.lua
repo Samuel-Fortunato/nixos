@@ -22,6 +22,8 @@ require("lazy").setup({
 		{ import = "plugins" },
 	},
 	defaults = { lazy = true },
+	-- Keep the wrapper's immutable config directory on the runtimepath.
+	performance = { rtp = { reset = not vim.g.nix_info_plugin_name } },
 	checker = { enabled = true },
 	install = { missing = true },
 

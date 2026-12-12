@@ -48,7 +48,7 @@
 
       # Everyday command shortcuts
       shellAliases = {
-        ncf = "nvim ~/.config/nvim/";
+        ncf = "nvim ${lib.escapeShellArg "${config.my.repositoryPath}/modules/home/neovim/config"}";
         cd = "z";
         cat = "bat";
         ":q" = "exit";

@@ -126,6 +126,11 @@
             inherit nix-wrapper-modules;
          };
 
+         packages.x86_64-linux.neovim = import ./modules/home/neovim/package.nix {
+            pkgs = homePackages "x86_64-linux";
+            inherit nix-wrapper-modules;
+         };
+
          nixosConfigurations = nixpkgs.lib.mapAttrs (_: mkNixosHost) hosts;
          homeConfigurations = homeHosts;
       };
