@@ -1018,7 +1018,6 @@ let
                "kitty"
             ];
             "community_ids" = [
-               "neovim"
                "hyprtoolkit"
                "fzf"
             ];
@@ -1070,16 +1069,16 @@ let
                };
                "nvim_base16" = {
                   "compare_to" = "";
-                  "enabled" = false;
-                  "hook_async" = true;
+                  "enabled" = true;
+                  "hook_async" = false;
                   "index" = 0;
-                  "input_path" = "~/.config/nvim/lua/matugen-template.lua";
+                  "input_path" = "~/.config/noctalia/templates/neovim-base16.json";
                   "output_path" = [
-                     "~/.config/nvim/lua/matugen.lua"
+                     "$XDG_CONFIG_HOME/nvim/base16.json"
                   ];
                   "output_path_dynamic" = "";
                   "post_action" = "";
-                  "post_hook" = "pkill -SIGUSR1 nvim";
+                  "post_hook" = "pkill -SIGUSR1 -x -u $(id -u) nvim || true";
                   "pre_hook" = "";
                };
                "zathura_live" = {
