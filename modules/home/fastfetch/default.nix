@@ -1,16 +1,13 @@
 {
-  pkgs,
-  config,
-  lib,
-  ...
+   config,
+   lib,
+   flakePackages,
+   ...
 }:
 {
-  options.my.modules.fastfetch.enable = lib.mkEnableOption "Fastfetch system information";
+   options.my.modules.fastfetch.enable = lib.mkEnableOption "Fastfetch system information";
 
-  config = lib.mkIf config.my.modules.fastfetch.enable {
-    programs.fastfetch = {
-      enable = true;
-      settings = import ./settings.nix {inherit pkgs;};
-    };
-  };
+   config = lib.mkIf config.my.modules.fastfetch.enable {
+      home.packages = [ flakePackages.fastfetch ];
+   };
 }
