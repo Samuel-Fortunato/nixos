@@ -87,6 +87,44 @@ hl.bind("SUPER + BACKSLASH", function()
     publish()
 end)
 
+-- Use ordinary, non-consuming binds for the gesture actions so Hyprland's
+-- shortcut inhibitor is respected. Raw events only cancel incomplete taps.
+local function superPressed()
+    if held then return end
+    held = true
+    secondTap = pending
+    cancelPending()
+    tapCandidate = true
+    pressGeneration = pressGeneration + 1
+    local token = pressGeneration
+    hl.timer(function()
+        if token == pressGeneration then tapCandidate = false end
+    end, { timeout = 250, type = "oneshot" })
+    publish()
+end
+
+local function superReleased()
+    if not held then return end
+    held = false
+    if tapCandidate then
+        if secondTap then
+            requestPanel("open")
+            cancelPending()
+        else
+            requestPanel("close")
+            startPending()
+        end
+    else
+        cancelPending()
+    end
+    tapCandidate = false
+    secondTap = false
+    publish()
+end
+
+hl.bind("Super_L", superPressed, { non_consuming = true, ignore_mods = true })
+hl.bind("Super_L", superReleased, { non_consuming = true, ignore_mods = true, release = true })
+
 hl.on("input.keyboard.key", function(keycode, _, state)
     if keycode ~= 133 then
         if state == 1 and held then
@@ -95,35 +133,18 @@ hl.on("input.keyboard.key", function(keycode, _, state)
         end
         return
     end
-
-    if state == 1 and not held then
-        held = true
-        secondTap = pending
-        cancelPending()
-        tapCandidate = true
-        pressGeneration = pressGeneration + 1
+    -- If inhibition starts mid-gesture, the release bind may not run.
+    if state == 0 and held then
         local token = pressGeneration
         hl.timer(function()
-            if token == pressGeneration then tapCandidate = false end
-        end, { timeout = 250, type = "oneshot" })
-        publish()
-    elseif state == 0 then
-        held = false
-        if tapCandidate then
-            if secondTap then
-                requestPanel("open")
+            if held and token == pressGeneration then
+                held = false
+                tapCandidate = false
+                secondTap = false
                 cancelPending()
-            else
-                requestPanel("close")
-                -- Keep a suppressed bar revealed between the two taps.
-                startPending()
+                publish()
             end
-        else
-            cancelPending()
-        end
-        tapCandidate = false
-        secondTap = false
-        publish()
+        end, { timeout = 1, type = "oneshot" })
     end
 end)
 
