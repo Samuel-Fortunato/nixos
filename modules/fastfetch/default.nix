@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, moduleWithSystem, ... }:
 {
    perSystem = { pkgs, ... }: {
       packages.fastfetch = import ./_package.nix {
@@ -7,7 +7,9 @@
       };
    };
 
-   flake.modules.homeManager.fastfetch = { flakePackages, ... }: {
-      home.packages = [ flakePackages.fastfetch ];
-   };
+   flake.modules.homeManager.fastfetch = moduleWithSystem (
+      { self', ... }: {
+         home.packages = [ self'.packages.fastfetch ];
+      }
+   );
 }

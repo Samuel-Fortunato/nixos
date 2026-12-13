@@ -32,7 +32,7 @@ in
       };
 
       homeConfigurations."samuel@${name}" = withSystem system (
-         { pkgs, config, ... }:
+         { pkgs, ... }:
          inputs.home-manager.lib.homeManagerConfiguration {
             inherit pkgs;
             modules = [
@@ -40,10 +40,7 @@ in
                modules.homeManager.${name}
                { programs.home-manager.enable = true; }
             ];
-            extraSpecialArgs = {
-               inherit monitorName;
-               flakePackages = config.packages;
-            };
+            extraSpecialArgs = { inherit monitorName; };
          }
       );
    };

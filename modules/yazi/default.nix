@@ -1,3 +1,4 @@
+{ moduleWithSystem, ... }:
 {
    perSystem = { config, pkgs, ... }: {
       packages.yazi = import ./_package.nix {
@@ -14,12 +15,12 @@
       };
    };
 
-   flake.modules.homeManager.yazi =
+   flake.modules.homeManager.yazi = moduleWithSystem (
+      { self', ... }:
       {
          config,
          lib,
          pkgs,
-         flakePackages,
          ...
       }:
       {
@@ -57,12 +58,13 @@
                   ;
                fzf =
                   if config.programs.fzf.enable then
-                     flakePackages.fzf-yazi.override {
+                     self'.packages.fzf-yazi.override {
                         fzf = config.programs.fzf.package;
                      }
                   else
                      null;
             };
          };
-      };
+      }
+   );
 }

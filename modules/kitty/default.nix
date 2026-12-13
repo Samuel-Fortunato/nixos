@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, moduleWithSystem, ... }:
 {
    perSystem = { pkgs, ... }: {
       packages.kitty = import ./_package.nix {
@@ -7,21 +7,22 @@
       };
    };
 
-   flake.modules.homeManager.kitty =
+   flake.modules.homeManager.kitty = moduleWithSystem (
+      { self', ... }:
       {
          lib,
-         flakePackages,
          options,
          ...
       }:
       {
          config = lib.mkMerge [
             {
-               home.packages = [ flakePackages.kitty ];
+               home.packages = [ self'.packages.kitty ];
             }
             (lib.optionalAttrs (options ? my.yazi) {
-               my.yazi.kitty = flakePackages.kitty;
+               my.yazi.kitty = self'.packages.kitty;
             })
          ];
-      };
+      }
+   );
 }

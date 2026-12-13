@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, moduleWithSystem, ... }:
 {
    perSystem = { pkgs, ... }: {
       packages.neovim = import ./_package.nix {
@@ -7,25 +7,26 @@
       };
    };
 
-   flake.modules.homeManager.neovim =
+   flake.modules.homeManager.neovim = moduleWithSystem (
+      { self', ... }:
       {
          lib,
-         flakePackages,
          options,
          ...
       }:
       {
          config = lib.mkMerge [
             {
-               home.packages = [ flakePackages.neovim ];
+               home.packages = [ self'.packages.neovim ];
                home.sessionVariables = {
                   EDITOR = "nvim";
                   VISUAL = "nvim";
                };
             }
             (lib.optionalAttrs (options ? my.yazi) {
-               my.yazi.neovim = flakePackages.neovim;
+               my.yazi.neovim = self'.packages.neovim;
             })
          ];
-      };
+      }
+   );
 }
