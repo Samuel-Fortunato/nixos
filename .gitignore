@@ -2,3 +2,5 @@ result
 result-*
 modules/noctalia/_settings/config.generated.nix
 modules/noctalia/_settings/layouts.generated.json
+
+.direnv/
