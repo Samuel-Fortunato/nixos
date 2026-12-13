@@ -1,4 +1,10 @@
-{ inputs, lib, config, withSystem, ... }:
+{
+   inputs,
+   lib,
+   config,
+   withSystem,
+   ...
+}:
 let
    modules = config.flake.modules;
 
@@ -24,31 +30,37 @@ let
       };
    };
 
-   mkNixosHost = host: inputs.nixpkgs.lib.nixosSystem {
-      inherit (host) system;
-      modules = [
-         ../configuration.nix
-         modules.nixos.nixpkgs
-         host.directory
-         inputs.minegrub-theme.nixosModules.default
-      ] ++ host.extraModules;
-   };
-
-   mkHomeHost = host: withSystem host.system ({ pkgs, config, ... }:
-      inputs.home-manager.lib.homeManagerConfiguration {
-         inherit pkgs;
+   mkNixosHost =
+      host:
+      inputs.nixpkgs.lib.nixosSystem {
+         inherit (host) system;
          modules = [
-            modules.homeManager.base
-            ../profiles/home
-            (host.directory + "/home.nix")
-            { programs.home-manager.enable = true; }
-         ];
-         extraSpecialArgs = {
-            inherit (host) monitorName;
-            flakePackages = config.packages;
-         };
-      }
-   );
+            ../configuration.nix
+            modules.nixos.nixpkgs
+            host.directory
+            inputs.minegrub-theme.nixosModules.default
+         ]
+         ++ host.extraModules;
+      };
+
+   mkHomeHost =
+      host:
+      withSystem host.system (
+         { pkgs, config, ... }:
+         inputs.home-manager.lib.homeManagerConfiguration {
+            inherit pkgs;
+            modules = [
+               modules.homeManager.base
+               ../profiles/home
+               (host.directory + "/home.nix")
+               { programs.home-manager.enable = true; }
+            ];
+            extraSpecialArgs = {
+               inherit (host) monitorName;
+               flakePackages = config.packages;
+            };
+         }
+      );
 
    homeHosts = lib.mapAttrs' (name: host: {
       name = "samuel@${name}";
@@ -65,11 +77,15 @@ in
 
    perSystem = { pkgs, system, ... }: {
       # Evaluate each Home Manager activation derivation without building it.
-      checks.home-evaluations = builtins.deepSeq
-         (lib.mapAttrsToList (name: _: homeHosts."samuel@${name}".activationPackage.drvPath)
-            (lib.filterAttrs (_: host: host.system == system) hosts))
-         (pkgs.runCommand "home-evaluations" { } ''
-            touch "$out"
-         '');
+      checks.home-evaluations =
+         builtins.deepSeq
+            (lib.mapAttrsToList (name: _: homeHosts."samuel@${name}".activationPackage.drvPath) (
+               lib.filterAttrs (_: host: host.system == system) hosts
+            ))
+            (
+               pkgs.runCommand "home-evaluations" { } ''
+                  touch "$out"
+               ''
+            );
    };
 }

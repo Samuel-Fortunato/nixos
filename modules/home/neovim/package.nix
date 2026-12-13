@@ -3,15 +3,18 @@ nix-wrapper-modules.wrappers.neovim.wrap {
    inherit pkgs;
 
    settings = {
-       config_directory = ./config;
-       aliases = [ "vi" "vim" ];
+      config_directory = ./config;
+      aliases = [
+         "vi"
+         "vim"
+      ];
    };
 
    # Match the existing Home Manager provider settings.
    hosts = {
-       python3.nvim-host.enable = false;
-       node.nvim-host.enable = false;
-       ruby.nvim-host.enable = false;
+      python3.nvim-host.enable = false;
+      node.nvim-host.enable = false;
+      ruby.nvim-host.enable = false;
    };
 
    # Let lazy.nvim load these immutable plugins without installing them.

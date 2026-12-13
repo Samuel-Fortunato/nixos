@@ -1,10 +1,10 @@
-{...}: {
-  networking.hostName = "nixos-wsl";
+{ ... }: {
+   networking.hostName = "nixos-wsl";
 
-  wsl = {
-    enable = true;
-    defaultUser = "samuel";
-  };
+   wsl = {
+      enable = true;
+      defaultUser = "samuel";
+   };
 
-  system.stateVersion = "26.05";
+   system.stateVersion = "26.05";
 }

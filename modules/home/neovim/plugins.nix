@@ -32,12 +32,39 @@ with pkgs.vimPlugins;
    "nvim-autopairs" = nvim-autopairs;
    "nvim-lspconfig" = nvim-lspconfig;
    "nvim-notify" = nvim-notify;
-   "nvim-treesitter" = nvim-treesitter.withPlugins (p: with p; [
-      bash cmake c cpp csv desktop diff dtd foam
-      gitignore git_rebase html hyprlang ini json kitty latex
-      markdown markdown_inline matlab nix perl python regex
-      toml tsv xml yaml zsh
-   ]);
+   "nvim-treesitter" = nvim-treesitter.withPlugins (
+      p: with p; [
+         bash
+         cmake
+         c
+         cpp
+         csv
+         desktop
+         diff
+         dtd
+         foam
+         gitignore
+         git_rebase
+         html
+         hyprlang
+         ini
+         json
+         kitty
+         latex
+         markdown
+         markdown_inline
+         matlab
+         nix
+         perl
+         python
+         regex
+         toml
+         tsv
+         xml
+         yaml
+         zsh
+      ]
+   );
    "nvim-web-devicons" = nvim-web-devicons;
    "overseer.nvim" = overseer-nvim;
    "persistence.nvim" = persistence-nvim;

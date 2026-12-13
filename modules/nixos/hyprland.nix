@@ -1,23 +1,28 @@
-{ config, lib, pkgs, ... }:
 {
-  config = lib.mkIf config.programs.hyprland.enable {
-    programs.hyprland.withUWSM = true;
+   config,
+   lib,
+   pkgs,
+   ...
+}:
+{
+   config = lib.mkIf config.programs.hyprland.enable {
+      programs.hyprland.withUWSM = true;
 
-    xdg.portal = {
-      extraPortals = [
-        pkgs.xdg-desktop-portal-termfilechooser
-      ];
+      xdg.portal = {
+         extraPortals = [
+            pkgs.xdg-desktop-portal-termfilechooser
+         ];
 
-      config.hyprland = {
-        default = [
-          "hyprland"
-          "gtk"
-        ];
+         config.hyprland = {
+            default = [
+               "hyprland"
+               "gtk"
+            ];
 
-        "org.freedesktop.impl.portal.FileChooser" = [
-          "termfilechooser"
-        ];
+            "org.freedesktop.impl.portal.FileChooser" = [
+               "termfilechooser"
+            ];
+         };
       };
-    };
-  };
+   };
 }

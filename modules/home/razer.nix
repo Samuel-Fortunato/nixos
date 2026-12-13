@@ -1,12 +1,16 @@
-{ config, lib, pkgs, ... }:
+{
+   config,
+   lib,
+   pkgs,
+   ...
+}:
 
 {
-  options.my.modules.razer.enable =
-    lib.mkEnableOption "Razer configuration tools";
+   options.my.modules.razer.enable = lib.mkEnableOption "Razer configuration tools";
 
-  config = lib.mkIf config.my.modules.razer.enable {
-    home.packages = with pkgs; [
-      polychromatic
-    ];
-  };
+   config = lib.mkIf config.my.modules.razer.enable {
+      home.packages = with pkgs; [
+         polychromatic
+      ];
+   };
 }

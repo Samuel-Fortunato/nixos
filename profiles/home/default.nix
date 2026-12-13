@@ -1,9 +1,9 @@
 { ... }: {
-  imports = [
-    ./cli.nix
-    ./development.nix
-    ./desktop.nix
-    ./media.nix
-    ./academic.nix
-  ];
+   imports = [
+      ./cli.nix
+      ./development.nix
+      ./desktop.nix
+      ./media.nix
+      ./academic.nix
+   ];
 }

@@ -1,16 +1,17 @@
 {
-  config,
-  lib,
-  ...
-}: {
-  config = lib.mkIf config.boot.loader.grub.enable {
-    boot.loader = {
-      timeout = 0;
-      grub = {
-        timeoutStyle = "hidden";
+   config,
+   lib,
+   ...
+}:
+{
+   config = lib.mkIf config.boot.loader.grub.enable {
+      boot.loader = {
+         timeout = 0;
+         grub = {
+            timeoutStyle = "hidden";
 
-        minegrub-theme.enable = true;
+            minegrub-theme.enable = true;
+         };
       };
-    };
-  };
+   };
 }

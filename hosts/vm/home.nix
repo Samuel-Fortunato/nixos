@@ -1,10 +1,10 @@
-{...}: {
-  home.sessionVariables.HYPRLAND_VIRTIO_WORKAROUND = "1";
+{ ... }: {
+   home.sessionVariables.HYPRLAND_VIRTIO_WORKAROUND = "1";
 
-  my.profiles = {
-    cli.enable = true;
-    desktop.enable = true;
-    media.enable = true;
-    development.enable = true;
-  };
+   my.profiles = {
+      cli.enable = true;
+      desktop.enable = true;
+      media.enable = true;
+      development.enable = true;
+   };
 }

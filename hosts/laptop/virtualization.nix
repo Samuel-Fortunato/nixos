@@ -1,9 +1,9 @@
 {
-  virtualisation = {
-    podman.enable = true;
-    libvirtd.enable = true;
-  };
+   virtualisation = {
+      podman.enable = true;
+      libvirtd.enable = true;
+   };
 
-  programs.virt-manager.enable = true;
-  users.users.samuel.extraGroups = ["libvirtd"];
+   programs.virt-manager.enable = true;
+   users.users.samuel.extraGroups = [ "libvirtd" ];
 }

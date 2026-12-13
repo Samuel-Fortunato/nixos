@@ -1,6 +1,6 @@
 { pkgs, ... }: {
-  home.packages = with pkgs; [
-    tree
-    noto-fonts
-  ];
+   home.packages = with pkgs; [
+      tree
+      noto-fonts
+   ];
 }
