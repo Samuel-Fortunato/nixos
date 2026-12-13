@@ -131,6 +131,18 @@
             inherit nix-wrapper-modules;
          };
 
+         packages.x86_64-linux.yazi = import ./modules/home/yazi/package.nix {
+            pkgs = homePackages "x86_64-linux";
+            inherit (self.packages.x86_64-linux) neovim kitty;
+            xdg = (homePackages "x86_64-linux").xdg-utils;
+            markdown = true;
+         };
+
+         packages.x86_64-linux.yazi-cli = import ./modules/home/yazi/package.nix {
+            pkgs = homePackages "x86_64-linux";
+            inherit (self.packages.x86_64-linux) neovim;
+         };
+
          nixosConfigurations = nixpkgs.lib.mapAttrs (_: mkNixosHost) hosts;
          homeConfigurations = homeHosts;
       };

@@ -29,15 +29,5 @@
       };
     };
 
-    # Yazi: view Markdown by default, with editing as an alternative
-    programs.yazi.settings.open.prepend_rules = lib.mkIf config.my.modules.yazi.enable [
-      {
-        url = "*.{md,markdown}";
-        use = [
-          "open"
-          "edit"
-        ];
-      }
-    ];
   };
 }
