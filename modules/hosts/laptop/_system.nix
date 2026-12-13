@@ -18,7 +18,15 @@
             enable = true;
             device = "nodev";
             efiSupport = true;
-            useOSProber = true;
+            useOSProber = false;
+            extraEntries = ''
+               menuentry "Windows Boot Manager" --class windows --class os {
+                  insmod part_gpt
+                  insmod fat
+                  search --no-floppy --fs-uuid --set=root 36A0-5C16
+                  chainloader /EFI/Microsoft/Boot/bootmgfw.efi
+               }
+            '';
             default = "0";
          };
 
