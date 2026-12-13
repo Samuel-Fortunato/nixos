@@ -73,7 +73,7 @@
          ];
 
          # Core shell settings and GUI-to-Nix synchronization
-         my.modules.noctalia.exporter.enable = lib.mkDefault true;
+         my.noctalia.exporter.enable = lib.mkDefault true;
          programs.noctalia = {
             enable = true;
             systemd.enable = true;
@@ -155,9 +155,7 @@
                   ${pkgs.python3}/bin/python3 ${./restore-settings.py} \
                     "$stateDir/settings.toml" ${
                        lib.optionalString
-                          (
-                             config.my.modules.noctalia.screenControl.autoToggle && config.wayland.windowManager.hyprland.enable
-                          )
+                          (config.my.noctalia.screenControl.autoToggle && config.wayland.windowManager.hyprland.enable)
                           (
                              lib.escapeShellArgs [
                                 "${config.xdg.configHome}/noctalia/config.toml"

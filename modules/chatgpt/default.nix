@@ -1,11 +1,6 @@
 {
    flake.modules.homeManager.chatgpt =
-      {
-         config,
-         lib,
-         pkgs,
-         ...
-      }:
+      { lib, pkgs, ... }:
       let
          # Insert the patch before Nixpkgs validates and repacks the Electron bundle.
          patchAnchor = "for js in app/.vite/build/*.js; do node --check";

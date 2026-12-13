@@ -6,8 +6,8 @@
    ...
 }:
 let
-   enabled = config.programs.noctalia.enable && config.my.modules.noctalia.exporter.enable;
-   repoPath = config.my.modules.noctalia.exporter.repoPath;
+   enabled = config.programs.noctalia.enable && config.my.noctalia.exporter.enable;
+   repoPath = config.my.noctalia.exporter.repoPath;
    stateDir = "${config.xdg.stateHome}/noctalia";
    syncDir = "${stateDir}/nix-sync";
 
@@ -48,9 +48,7 @@ let
            ${lib.escapeShellArg "${syncDir}/config.nix"} \
            ${./sync-state.py} \
            ${lib.escapeShellArg (
-              if
-                 config.my.modules.noctalia.screenControl.autoToggle && config.wayland.windowManager.hyprland.enable
-              then
+              if config.my.noctalia.screenControl.autoToggle && config.wayland.windowManager.hyprland.enable then
                  "${config.xdg.configHome}/noctalia/config.toml"
               else
                  ""
@@ -59,7 +57,7 @@ let
    };
 in
 {
-   options.my.modules.noctalia.exporter = {
+   options.my.noctalia.exporter = {
       enable = lib.mkEnableOption "Noctalia settings exporter";
       repoPath = lib.mkOption {
          type = lib.types.str;

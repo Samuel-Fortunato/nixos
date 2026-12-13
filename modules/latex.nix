@@ -1,11 +1,6 @@
 {
    flake.modules.homeManager.latex =
-      {
-         config,
-         lib,
-         pkgs,
-         ...
-      }:
+      { pkgs, ... }:
       let
          tex = pkgs.texliveBasic.withPackages (
             ps: with ps; [

@@ -1,4 +1,3 @@
-{ ... }:
 {
    perSystem = { config, pkgs, ... }: {
       packages.yazi = import ./_package.nix {

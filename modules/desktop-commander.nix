@@ -7,7 +7,7 @@
          ...
       }:
       let
-         cfg = config.my.modules.desktop-commander;
+         cfg = config.my.desktop-commander;
 
          desktopCommander = pkgs.writeShellApplication {
             name = "desktop-commander-remote";
@@ -22,7 +22,7 @@
          };
       in
       {
-         options.my.modules.desktop-commander = {
+         options.my.desktop-commander = {
             autoStart = lib.mkEnableOption "automatic Desktop Commander Remote startup";
          };
 

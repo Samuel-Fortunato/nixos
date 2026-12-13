@@ -1,4 +1,4 @@
-{ ... }: {
+{
    imports = [
       ./_hardware-configuration.nix
    ];

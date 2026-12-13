@@ -7,7 +7,7 @@
          ...
       }:
       let
-         cfg = config.my.modules.bath-royale-backup;
+         cfg = config.my.bath-royale-backup;
          # Only non-sensitive executable arguments enter these declarative units. The
          # manager's own pinned flake provides its runtime and owns ALL backup logic.
          escape =
@@ -27,7 +27,7 @@
             ];
       in
       {
-         options.my.modules.bath-royale-backup = {
+         options.my.bath-royale-backup = {
             managerRoot = lib.mkOption {
                type = lib.types.str;
                default = "${config.home.homeDirectory}/Documents/bath_royale_manager";

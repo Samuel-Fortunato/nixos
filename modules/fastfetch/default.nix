@@ -7,14 +7,7 @@
       };
    };
 
-   flake.modules.homeManager.fastfetch =
-      {
-         config,
-         lib,
-         flakePackages,
-         ...
-      }:
-      {
-         home.packages = [ flakePackages.fastfetch ];
-      };
+   flake.modules.homeManager.fastfetch = { flakePackages, ... }: {
+      home.packages = [ flakePackages.fastfetch ];
+   };
 }

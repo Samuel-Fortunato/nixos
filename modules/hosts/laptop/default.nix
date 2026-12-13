@@ -53,7 +53,7 @@ in
             razer
             desktop-commander
          ];
-         my.modules.desktop-commander.autoStart = true;
+         my.desktop-commander.autoStart = true;
       };
    };
 }

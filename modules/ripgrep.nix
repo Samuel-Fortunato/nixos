@@ -1,11 +1,5 @@
 {
-   flake.modules.homeManager.ripgrep =
-      {
-         config,
-         lib,
-         ...
-      }:
-      {
-         programs.ripgrep.enable = true;
-      };
+   flake.modules.homeManager.ripgrep = {
+      programs.ripgrep.enable = true;
+   };
 }

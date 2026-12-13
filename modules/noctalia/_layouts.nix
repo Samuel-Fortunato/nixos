@@ -6,7 +6,7 @@
    ...
 }:
 let
-   cfg = config.my.modules.noctalia;
+   cfg = config.my.noctalia;
    repoDir = "${cfg.exporter.repoPath}/modules/noctalia/_settings";
    layoutPath = "${config.xdg.stateHome}/noctalia/plugins/data/omerfuyar/screen-control/layouts.json";
    auto = cfg.screenControl.autoToggle && config.wayland.windowManager.hyprland.enable;
@@ -41,7 +41,7 @@ let
    };
 in
 {
-   options.my.modules.noctalia.screenControl.autoToggle = lib.mkOption {
+   options.my.noctalia.screenControl.autoToggle = lib.mkOption {
       type = lib.types.bool;
       default = lib.hasPrefix "eDP-" monitorName;
       description = "Enable Screen Control only while an external monitor is connected.";

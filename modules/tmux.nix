@@ -1,5 +1,5 @@
 {
-   flake.modules.homeManager.tmux = { config, lib, ... }: {
+   flake.modules.homeManager.tmux = {
       programs.tmux = {
          enable = true;
          mouse = true;

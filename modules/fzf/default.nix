@@ -1,4 +1,3 @@
-{ ... }:
 {
    perSystem = { pkgs, ... }: {
       packages.fzf-yazi = pkgs.callPackage ./_package.nix { inherit pkgs; };
@@ -32,6 +31,5 @@
                options = map lib.escapeShellArg fileArgs;
             };
          };
-
       };
 }

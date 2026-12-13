@@ -1,5 +1,5 @@
 {
-   flake.modules.homeManager.zathura = { config, lib, ... }: {
+   flake.modules.homeManager.zathura = {
       programs.zathura = {
          enable = true;
 

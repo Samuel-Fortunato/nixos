@@ -34,16 +34,16 @@
 
             # Interactive shell initialization
             initContent = ''
-                       if [[ -o interactive ]] && command -v fastfetch >/dev/null 2>&1; then
-               		    fastfetch
-                       fi
+               if [[ -o interactive ]] && command -v fastfetch >/dev/null 2>&1; then
+                  fastfetch
+               fi
 
-                       setopt interactivecomments
+               setopt interactivecomments
 
-                       bindkey -M viins 'jk' vi-cmd-mode
+               bindkey -M viins 'jk' vi-cmd-mode
 
-                       # Enable Bash-like relative path completion
-                       zstyle ':completion:*' special-dirs true
+               # Enable Bash-like relative path completion
+               zstyle ':completion:*' special-dirs true
             '';
 
             # Everyday command shortcuts

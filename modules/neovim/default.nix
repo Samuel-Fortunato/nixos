@@ -9,7 +9,6 @@
 
    flake.modules.homeManager.neovim =
       {
-         config,
          lib,
          flakePackages,
          options,

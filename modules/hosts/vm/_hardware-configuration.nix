@@ -2,9 +2,7 @@
 # and may be overwritten by future invocations.  Please make changes
 # to the host module or a shared feature instead.
 {
-   config,
    lib,
-   pkgs,
    modulesPath,
    ...
 }:

@@ -9,7 +9,6 @@
 
    flake.modules.homeManager.kitty =
       {
-         config,
          lib,
          flakePackages,
          options,
