@@ -1,6 +1,6 @@
 { ... }: {
    imports = [
-      ./hardware-configuration.nix
+      ./_hardware-configuration.nix
    ];
 
    # Host identity and networking

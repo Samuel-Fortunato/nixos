@@ -1,9 +1,9 @@
 { pkgs, ... }: {
    imports = [
-      ./hardware-configuration.nix
-      ./graphics.nix
-      ./virtualization.nix
-      ./power.nix
+      ./_hardware-configuration.nix
+      ./_graphics.nix
+      ./_virtualization.nix
+      ./_power.nix
    ];
 
    # Host identity and networking
