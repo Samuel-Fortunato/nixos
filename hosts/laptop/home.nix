@@ -1,19 +1,35 @@
 { config, ... }: {
    flake.modules.homeManager.nixos-laptop = {
       imports = with config.flake.modules.homeManager; [
-         profile-cli
-         profile-cli-extras
-         profile-development
-         profile-desktop
-         profile-media
-         profile-academic
+         common
+         desktop
+         fastfetch
+         btop
+         tmux
+         kitty
+         chrome
          chrome-web-theme
+         chatgpt
+         spotify
+         showtime
+         music-wallpaper
+         onlyoffice
+         latex
          matlab
+         kicad
+         zathura
+         loupe
+         litemdview
+         thunar
+         trash
+         udiskie
+         calculator
+         seahorse
+         proton-pass
          codex
          mega-sync
          bath-royale-backup
          razer
-         kicad
          desktop-commander
       ];
       my.modules.desktop-commander.autoStart = true;

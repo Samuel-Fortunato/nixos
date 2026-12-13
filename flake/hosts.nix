@@ -16,7 +16,7 @@ let
          monitorName = "eDP-1";
          extraModules = [
             inputs.umbriel.nixosModules.default
-            modules.nixos.graphical
+            modules.nixos.desktop
             modules.nixos.razer
          ];
       };
@@ -24,7 +24,7 @@ let
          system = "x86_64-linux";
          directory = ../hosts/vm;
          monitorName = "Virtual-1";
-         extraModules = [ modules.nixos.graphical ];
+         extraModules = [ modules.nixos.desktop ];
       };
       nixos-wsl = {
          system = "x86_64-linux";
@@ -39,7 +39,7 @@ let
       inputs.nixpkgs.lib.nixosSystem {
          inherit (host) system;
          modules = [
-            ../configuration.nix
+            modules.nixos.base
             modules.nixos.nixpkgs
             host.directory
             inputs.minegrub-theme.nixosModules.default
@@ -75,9 +75,7 @@ in
       ../hosts/laptop/home.nix
       ../hosts/vm/home.nix
       ../hosts/wsl/home.nix
-      ../profiles/home
    ];
-   flake.modules.nixos.graphical = import ../profiles/nixos/graphical.nix;
 
    systems = lib.unique (lib.mapAttrsToList (_: host: host.system) hosts);
 
