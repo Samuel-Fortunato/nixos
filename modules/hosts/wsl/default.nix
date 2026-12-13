@@ -21,8 +21,8 @@ in
       homeModule = {
          imports = with modules.homeManager; [
             common
-            onlyoffice
-            latex
+            latex-minimal
+            zathura
          ];
       };
    };

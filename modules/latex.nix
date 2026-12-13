@@ -1,4 +1,15 @@
 {
+   flake.modules.homeManager.latex-minimal = { pkgs, ... }: {
+      home.packages = [
+         (pkgs.texliveBasic.withPackages (
+            ps: with ps; [
+               latexmk
+               latexindent
+            ]
+         ))
+      ];
+   };
+
    flake.modules.homeManager.latex =
       { pkgs, ... }:
       let
