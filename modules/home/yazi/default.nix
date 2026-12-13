@@ -21,7 +21,9 @@ in
             kitty = if enabled.kitty.enable then flakePackages.kitty else null;
             xdg = if enabled.xdg.enable then pkgs.xdg-utils else null;
             markdown = enabled.litemdview.enable;
-            fzf = if enabled.fzf.enable then config.programs.fzf.package else null;
+            fzf = if enabled.fzf.enable then flakePackages.fzf-yazi.override {
+               fzf = config.programs.fzf.package;
+            } else null;
          };
       };
    };
