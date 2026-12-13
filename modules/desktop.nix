@@ -41,5 +41,10 @@ in
       cursor
       fonts
       xdg
+      fastfetch
+      kitty
+      chrome
+      zathura
+      thunar
    ];
 }

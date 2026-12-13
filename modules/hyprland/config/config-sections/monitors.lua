@@ -4,12 +4,16 @@
 -- Default for any connected monitor
 hl.monitor({
 	output   = "",
-	mode     = "highres",
-	scale    = 1,
+	mode     = os.getenv("HYPRLAND_MONITOR_MODE") or "highres",
+	scale    = os.getenv("HYPRLAND_MONITOR_SCALE") or 1,
 })
 
--- Virtual machine display override
-hl.monitor({
-	output = "Virtual-1",
-	mode = "1600x1200@60"
-})
+-- Optional hypervisor-specific display override
+local vmMonitor = os.getenv("HYPRLAND_VM_MONITOR")
+local vmMode = os.getenv("HYPRLAND_VM_MONITOR_MODE")
+if vmMonitor and vmMode then
+	hl.monitor({
+		output = vmMonitor,
+		mode = vmMode,
+	})
+end

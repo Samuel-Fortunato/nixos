@@ -11,5 +11,7 @@
       lazygit
       gh
       direnv
+      btop
+      tmux
    ];
 }

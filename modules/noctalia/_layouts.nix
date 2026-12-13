@@ -43,11 +43,11 @@ in
 {
    options.my.noctalia.screenControl.autoToggle = lib.mkOption {
       type = lib.types.bool;
-      default = lib.hasPrefix "eDP-" monitorName;
+      default = config.my.noctalia.laptopHardware;
       description = "Enable Screen Control only while an external monitor is connected.";
    };
    # Restore declared layouts, optionally manage the plugin, and export GUI changes.
-   config = lib.mkIf config.programs.noctalia.enable (
+   config = lib.mkIf (config.programs.noctalia.enable && config.my.noctalia.laptopHardware) (
       lib.mkMerge [
          {
             # Restore layout state before Noctalia reloads the new configuration.

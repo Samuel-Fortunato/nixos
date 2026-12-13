@@ -22,26 +22,23 @@ in
          imports = with modules.homeManager; [
             common
             desktop
-            fastfetch
-            btop
-            tmux
-            kitty
-            chrome
             chatgpt
             spotify
             showtime
             music-wallpaper
-            zathura
             loupe
             litemdview
-            thunar
             trash
             udiskie
             calculator
             seahorse
             proton-pass
          ];
-         home.sessionVariables.HYPRLAND_VIRTIO_WORKAROUND = "1";
+         home.sessionVariables = {
+            HYPRLAND_VIRTIO_WORKAROUND = "1";
+            HYPRLAND_VM_MONITOR = "Virtual-1";
+            HYPRLAND_VM_MONITOR_MODE = "1600x1200@60";
+         };
       };
    };
 }

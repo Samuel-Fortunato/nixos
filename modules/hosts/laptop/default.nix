@@ -24,11 +24,6 @@ in
          imports = with modules.homeManager; [
             common
             desktop
-            fastfetch
-            btop
-            tmux
-            kitty
-            chrome
             chrome-web-theme
             chatgpt
             spotify
@@ -38,10 +33,8 @@ in
             latex
             matlab
             kicad
-            zathura
             loupe
             litemdview
-            thunar
             trash
             udiskie
             calculator
@@ -54,6 +47,10 @@ in
             desktop-commander
          ];
          my.desktop-commander.autoStart = true;
+         my.noctalia = {
+            laptopHardware = true;
+            exporter.enable = true;
+         };
       };
    };
 }
