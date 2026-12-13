@@ -57,9 +57,5 @@ let
    );
 in
 {
-   options.my.modules.latex.enable = lib.mkEnableOption "LaTeX environment";
-
-   config = lib.mkIf config.my.modules.latex.enable {
-      home.packages = [ tex ];
-   };
+   home.packages = [ tex ];
 }

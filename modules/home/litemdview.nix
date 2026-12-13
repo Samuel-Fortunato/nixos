@@ -2,32 +2,35 @@
    config,
    lib,
    pkgs,
+   options,
    ...
 }:
 {
-   options.my.modules.litemdview.enable = lib.mkEnableOption "LiteMDview Markdown viewer";
+   config = lib.mkMerge [
+      {
+         home.packages = [ pkgs.litemdview ];
 
-   config = lib.mkIf config.my.modules.litemdview.enable {
-      home.packages = [ pkgs.litemdview ];
+         # XDG default Markdown viewer
+         xdg = lib.mkIf config.xdg.mimeApps.enable {
+            desktopEntries.litemdview-viewer = {
+               name = "LiteMDview";
+               exec = "${lib.getExe pkgs.litemdview} %f";
+               mimeType = [
+                  "text/markdown"
+                  "text/x-markdown"
+               ];
+               categories = [ "Utility" ];
+               noDisplay = true;
+            };
 
-      # XDG default Markdown viewer
-      xdg = lib.mkIf config.my.modules.xdg.enable {
-         desktopEntries.litemdview-viewer = {
-            name = "LiteMDview";
-            exec = "${lib.getExe pkgs.litemdview} %f";
-            mimeType = [
-               "text/markdown"
-               "text/x-markdown"
-            ];
-            categories = [ "Utility" ];
-            noDisplay = true;
+            mimeApps.defaultApplications = {
+               "text/markdown" = "litemdview-viewer.desktop";
+               "text/x-markdown" = "litemdview-viewer.desktop";
+            };
          };
-
-         mimeApps.defaultApplications = {
-            "text/markdown" = "litemdview-viewer.desktop";
-            "text/x-markdown" = "litemdview-viewer.desktop";
-         };
-      };
-
-   };
+      }
+      (lib.optionalAttrs (options ? my.yazi) {
+         my.yazi.markdown = true;
+      })
+   ];
 }

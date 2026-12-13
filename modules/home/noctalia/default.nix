@@ -70,103 +70,101 @@ in
       ./layouts.nix
    ];
 
-   options.my.modules.noctalia.enable = lib.mkEnableOption "Noctalia desktop shell";
-
-   config = lib.mkIf config.my.modules.noctalia.enable {
-      # Core shell settings and GUI-to-Nix synchronization
-      my.modules.noctalia.exporter.enable = lib.mkDefault true;
-      programs.noctalia = {
-         enable = true;
-         systemd.enable = true;
-         settings = noctaliaSettings;
-      };
-
-      systemd.user.services.noctalia = {
-         Service = {
-            Restart = "on-failure";
-            RestartSec = "5s";
-         };
-         Unit.StartLimitIntervalSec = 0;
-      };
-
-      # Reuse the shipped palette templates, but apply GTK3 as a reloadable named theme.
-      xdg.configFile."noctalia/templates/gtk3-live.css".source =
-         "${config.programs.noctalia.package}/share/noctalia/assets/templates/gtk/gtk3.css";
-      xdg.configFile."noctalia/templates/gtk4-live.css".source =
-         "${config.programs.noctalia.package}/share/noctalia/assets/templates/gtk/gtk4.css";
-      xdg.configFile."noctalia/templates/hyprland-live.lua".source =
-         "${config.programs.noctalia.package}/share/noctalia/assets/templates/hyprland/hyprland.lua";
-
-      # Neovim consumes palette data without executing generated Lua.
-      xdg.configFile."noctalia/templates/neovim-base16.json".source = ./neovim-base16.json.template;
-
-      # Load only palette settings into running Zathura instances.
-      xdg.configFile."noctalia/templates/zathura-live".source = ./zathura-live.template;
-
-      # Runtime helpers and dependencies of installed community plugins
-      home.packages = with pkgs; [
-         gtkLive
-         zathuraLive
-
-         # uuctl via noctalia menu
-         uuctl-noctalia
-
-         # Hypr Screen Mirror
-         socat
-
-         # Crashes
-         jq
-         libnotify
-
-         # Wallpaper Widget
-         imagemagick
-
-         # Bongo Cat
-         evtest
-      ];
-
-      # Provide the idle-inhibition helper at the path used by Noctalia.
-      home.file.".local/bin/noctalia-caffeine-lock".source =
-         "${noctaliaCaffeineLock}/bin/noctalia-caffeine-lock";
-
-      # Home Manager resets formerly managed dconf keys during migration.
-      # Reapply the cached palette even when Noctalia has no new colors to render.
-      home.activation.noctaliaGtkRestore = lib.hm.dag.entryAfter [ "dconfSettings" ] ''
-         configDir="''${XDG_CONFIG_HOME:-$HOME/.config}"
-         if [ -n "''${DBUS_SESSION_BUS_ADDRESS:-}" ] && \
-            [ -f "$configDir/gtk-3.0/noctalia-live.css" ] && \
-            [ -f "$configDir/gtk-4.0/noctalia-live.css" ]; then
-           mode=${lib.escapeShellArg noctaliaSettings.theme.mode}
-           case "$(${pkgs.dconf}/bin/dconf read /org/gnome/desktop/interface/color-scheme)" in
-             "'prefer-dark'") mode=dark ;;
-             "'prefer-light'") mode=light ;;
-           esac
-           case "$mode" in
-             dark|light) run ${gtkLive}/bin/noctalia-gtk-live "$mode" ;;
-           esac
-         fi
-      '';
-
-      # Clear stale mutable settings after linking the new generation, before services reload.
-      home.activation.noctaliaSettingsRestore =
-         lib.hm.dag.entryBetween [ "reloadSystemd" ] [ "linkGeneration" ]
-            ''
-               stateDir="''${NOCTALIA_STATE_HOME:-''${XDG_STATE_HOME:-$HOME/.local/state}}/noctalia"
-
-               ${pkgs.python3}/bin/python3 ${./restore-settings.py} \
-                 "$stateDir/settings.toml" ${
-                    lib.optionalString
-                       (config.my.modules.noctalia.screenControl.autoToggle && config.my.modules.hyprland.enable)
-                       (
-                          lib.escapeShellArgs [
-                             "${config.xdg.configHome}/noctalia/config.toml"
-                             monitorName
-                             "${pkgs.hyprland}/bin/hyprctl"
-                          ]
-                       )
-                 }
-
-               touch "$stateDir/.setup-complete"
-            '';
+   # Core shell settings and GUI-to-Nix synchronization
+   my.modules.noctalia.exporter.enable = lib.mkDefault true;
+   programs.noctalia = {
+      enable = true;
+      systemd.enable = true;
+      settings = noctaliaSettings;
    };
+
+   systemd.user.services.noctalia = {
+      Service = {
+         Restart = "on-failure";
+         RestartSec = "5s";
+      };
+      Unit.StartLimitIntervalSec = 0;
+   };
+
+   # Reuse the shipped palette templates, but apply GTK3 as a reloadable named theme.
+   xdg.configFile."noctalia/templates/gtk3-live.css".source =
+      "${config.programs.noctalia.package}/share/noctalia/assets/templates/gtk/gtk3.css";
+   xdg.configFile."noctalia/templates/gtk4-live.css".source =
+      "${config.programs.noctalia.package}/share/noctalia/assets/templates/gtk/gtk4.css";
+   xdg.configFile."noctalia/templates/hyprland-live.lua".source =
+      "${config.programs.noctalia.package}/share/noctalia/assets/templates/hyprland/hyprland.lua";
+
+   # Neovim consumes palette data without executing generated Lua.
+   xdg.configFile."noctalia/templates/neovim-base16.json".source = ./neovim-base16.json.template;
+
+   # Load only palette settings into running Zathura instances.
+   xdg.configFile."noctalia/templates/zathura-live".source = ./zathura-live.template;
+
+   # Runtime helpers and dependencies of installed community plugins
+   home.packages = with pkgs; [
+      gtkLive
+      zathuraLive
+
+      # uuctl via noctalia menu
+      uuctl-noctalia
+
+      # Hypr Screen Mirror
+      socat
+
+      # Crashes
+      jq
+      libnotify
+
+      # Wallpaper Widget
+      imagemagick
+
+      # Bongo Cat
+      evtest
+   ];
+
+   # Provide the idle-inhibition helper at the path used by Noctalia.
+   home.file.".local/bin/noctalia-caffeine-lock".source =
+      "${noctaliaCaffeineLock}/bin/noctalia-caffeine-lock";
+
+   # Home Manager resets formerly managed dconf keys during migration.
+   # Reapply the cached palette even when Noctalia has no new colors to render.
+   home.activation.noctaliaGtkRestore = lib.hm.dag.entryAfter [ "dconfSettings" ] ''
+      configDir="''${XDG_CONFIG_HOME:-$HOME/.config}"
+      if [ -n "''${DBUS_SESSION_BUS_ADDRESS:-}" ] && \
+         [ -f "$configDir/gtk-3.0/noctalia-live.css" ] && \
+         [ -f "$configDir/gtk-4.0/noctalia-live.css" ]; then
+        mode=${lib.escapeShellArg noctaliaSettings.theme.mode}
+        case "$(${pkgs.dconf}/bin/dconf read /org/gnome/desktop/interface/color-scheme)" in
+          "'prefer-dark'") mode=dark ;;
+          "'prefer-light'") mode=light ;;
+        esac
+        case "$mode" in
+          dark|light) run ${gtkLive}/bin/noctalia-gtk-live "$mode" ;;
+        esac
+      fi
+   '';
+
+   # Clear stale mutable settings after linking the new generation, before services reload.
+   home.activation.noctaliaSettingsRestore =
+      lib.hm.dag.entryBetween [ "reloadSystemd" ] [ "linkGeneration" ]
+         ''
+            stateDir="''${NOCTALIA_STATE_HOME:-''${XDG_STATE_HOME:-$HOME/.local/state}}/noctalia"
+
+            ${pkgs.python3}/bin/python3 ${./restore-settings.py} \
+              "$stateDir/settings.toml" ${
+                 lib.optionalString
+                    (
+                       config.my.modules.noctalia.screenControl.autoToggle && config.wayland.windowManager.hyprland.enable
+                    )
+                    (
+                       lib.escapeShellArgs [
+                          "${config.xdg.configHome}/noctalia/config.toml"
+                          monitorName
+                          "${pkgs.hyprland}/bin/hyprctl"
+                       ]
+                    )
+              }
+
+            touch "$stateDir/.setup-complete"
+         '';
 }

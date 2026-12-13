@@ -1,12 +1,9 @@
-{ ... }: {
-   my.profiles.cli.enable = true;
-   my.profiles.development.enable = true;
-   my.profiles.academic.enable = true;
-
-   # Preserve the feature branch's existing module selection.
-   my.modules = {
-      fastfetch.enable = false;
-      btop.enable = false;
-      tmux.enable = false;
+{ config, ... }: {
+   flake.modules.homeManager.nixos-wsl = {
+      imports = with config.flake.modules.homeManager; [
+         profile-cli
+         profile-development
+         profile-academic
+      ];
    };
 }

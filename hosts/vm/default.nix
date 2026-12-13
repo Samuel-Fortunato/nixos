@@ -3,8 +3,6 @@
       ./hardware-configuration.nix
    ];
 
-   my.profiles.graphical.enable = true;
-
    # Host identity and networking
    networking = {
       hostName = "nixos-vm";

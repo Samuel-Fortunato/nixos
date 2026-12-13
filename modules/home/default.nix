@@ -11,7 +11,14 @@ let
             path = ./. + "/${name}";
             type = entries.${name};
          in
-         if name == "default.nix" then
+         if
+            builtins.elem name [
+               "default.nix"
+               "apps.nix"
+               "chrome"
+               "razer.nix"
+            ]
+         then
             [ ]
          else if type == "regular" && lib.hasSuffix ".nix" name then
             [
@@ -32,18 +39,13 @@ let
       ) (builtins.attrNames entries)
    );
 
-   modules = lib.concatMap (
-      name:
-      let
-         feature = lib.removeSuffix ".nix" name;
-      in
-      lib.optional (feature != "default" && builtins.hasAttr feature homeModules) homeModules.${feature}
-   ) (builtins.attrNames entries);
 in
 {
+   imports = [ ./apps.nix ];
    flake.modules.homeManager = legacyModules // {
+      chrome-web-theme = import ./chrome;
       base = { config, lib, ... }: {
-         imports = modules;
+         imports = [ homeModules.packages ];
 
          options.my.repositoryPath = lib.mkOption {
             type = lib.types.str;

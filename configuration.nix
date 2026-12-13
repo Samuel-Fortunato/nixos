@@ -7,7 +7,6 @@
    # Shared modules and profiles
    imports = builtins.filter (path: lib.hasSuffix ".nix" (toString path)) (
       lib.filesystem.listFilesRecursive ./modules/nixos
-      ++ lib.filesystem.listFilesRecursive ./profiles/nixos
    );
 
    # Nix and package management

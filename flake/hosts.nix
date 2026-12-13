@@ -14,13 +14,17 @@ let
          system = "x86_64-linux";
          directory = ../hosts/laptop;
          monitorName = "eDP-1";
-         extraModules = [ inputs.umbriel.nixosModules.default ];
+         extraModules = [
+            inputs.umbriel.nixosModules.default
+            modules.nixos.graphical
+            modules.nixos.razer
+         ];
       };
       nixos-vm = {
          system = "x86_64-linux";
          directory = ../hosts/vm;
          monitorName = "Virtual-1";
-         extraModules = [ ];
+         extraModules = [ modules.nixos.graphical ];
       };
       nixos-wsl = {
          system = "x86_64-linux";
@@ -44,15 +48,14 @@ let
       };
 
    mkHomeHost =
-      host:
+      name: host:
       withSystem host.system (
          { pkgs, config, ... }:
          inputs.home-manager.lib.homeManagerConfiguration {
             inherit pkgs;
             modules = [
                modules.homeManager.base
-               ../profiles/home
-               (host.directory + "/home.nix")
+               modules.homeManager.${name}
                { programs.home-manager.enable = true; }
             ];
             extraSpecialArgs = {
@@ -64,10 +67,18 @@ let
 
    homeHosts = lib.mapAttrs' (name: host: {
       name = "samuel@${name}";
-      value = mkHomeHost host;
+      value = mkHomeHost name host;
    }) hosts;
 in
 {
+   imports = [
+      ../hosts/laptop/home.nix
+      ../hosts/vm/home.nix
+      ../hosts/wsl/home.nix
+      ../profiles/home
+   ];
+   flake.modules.nixos.graphical = import ../profiles/nixos/graphical.nix;
+
    systems = lib.unique (lib.mapAttrsToList (_: host: host.system) hosts);
 
    flake = {

@@ -9,12 +9,6 @@
    # Host identity and networking
    networking.hostName = "nixos-laptop";
 
-   # System features
-   my = {
-      profiles.graphical.enable = true;
-      modules.razer.enable = true;
-   };
-
    # Bootloader and kernel
    boot = {
       kernelPackages = pkgs.linuxPackages_latest;

@@ -21,12 +21,10 @@ let
 in
 {
    options.my.modules.desktop-commander = {
-      enable = lib.mkEnableOption "Desktop Commander Remote";
-
       autoStart = lib.mkEnableOption "automatic Desktop Commander Remote startup";
    };
 
-   config = lib.mkIf cfg.enable {
+   config = {
       home.packages = [
          desktopCommander
       ];

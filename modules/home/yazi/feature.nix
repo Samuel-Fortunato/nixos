@@ -23,30 +23,46 @@
          flakePackages,
          ...
       }:
-      let
-         enabled = config.my.modules;
-      in
       {
-         options.my.modules.yazi.enable = lib.mkEnableOption "Yazi file manager";
-
-         config = lib.mkIf enabled.yazi.enable {
-            programs.yazi = {
-               enable = true;
-               enableZshIntegration = enabled.zsh.enable;
-               package = import ./package.nix {
-                  inherit pkgs;
-                  neovim = if enabled.neovim.enable then flakePackages.neovim else null;
-                  kitty = if enabled.kitty.enable then flakePackages.kitty else null;
-                  xdg = if enabled.xdg.enable then pkgs.xdg-utils else null;
-                  markdown = enabled.litemdview.enable;
-                  fzf =
-                     if enabled.fzf.enable then
-                        flakePackages.fzf-yazi.override {
-                           fzf = config.programs.fzf.package;
-                        }
-                     else
-                        null;
+         options.my.yazi =
+            let
+               packageOption =
+                  description:
+                  lib.mkOption {
+                     type = lib.types.nullOr lib.types.package;
+                     default = null;
+                     inherit description;
+                  };
+            in
+            {
+               neovim = packageOption "Editor package for Yazi.";
+               kitty = packageOption "Terminal package for opening an editor window.";
+               xdg = packageOption "XDG utilities for desktop openers.";
+               markdown = lib.mkOption {
+                  type = lib.types.bool;
+                  default = false;
+                  description = "Add Markdown to Yazi's desktop opener rules.";
                };
+            };
+
+         config.programs.yazi = {
+            enable = true;
+            enableZshIntegration = config.programs.zsh.enable;
+            package = import ./package.nix {
+               inherit pkgs;
+               inherit (config.my.yazi)
+                  neovim
+                  kitty
+                  xdg
+                  markdown
+                  ;
+               fzf =
+                  if config.programs.fzf.enable then
+                     flakePackages.fzf-yazi.override {
+                        fzf = config.programs.fzf.package;
+                     }
+                  else
+                     null;
             };
          };
       };

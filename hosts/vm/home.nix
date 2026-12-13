@@ -1,10 +1,12 @@
-{ ... }: {
-   home.sessionVariables.HYPRLAND_VIRTIO_WORKAROUND = "1";
-
-   my.profiles = {
-      cli.enable = true;
-      desktop.enable = true;
-      media.enable = true;
-      development.enable = true;
+{ config, ... }: {
+   flake.modules.homeManager.nixos-vm = {
+      imports = with config.flake.modules.homeManager; [
+         profile-cli
+         profile-cli-extras
+         profile-desktop
+         profile-media
+         profile-development
+      ];
+      home.sessionVariables.HYPRLAND_VIRTIO_WORKAROUND = "1";
    };
 }

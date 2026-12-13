@@ -22,22 +22,16 @@
             ;
       in
       {
-         options.my.modules.fzf.enable = lib.mkEnableOption "Fuzzy file finder" // {
-            default = config.my.modules.zsh.enable || config.my.modules.yazi.enable;
-         };
+         programs.fzf = {
+            enable = true;
+            enableZshIntegration = config.programs.zsh.enable;
+            defaultCommand = searchCommand;
 
-         config = lib.mkIf config.my.modules.fzf.enable {
-            programs.fzf = {
-               enable = true;
-               enableZshIntegration = config.my.modules.zsh.enable;
-               defaultCommand = searchCommand;
-
-               fileWidget.zsh = {
-                  command = searchCommand;
-                  options = map lib.escapeShellArg fileArgs;
-               };
+            fileWidget.zsh = {
+               command = searchCommand;
+               options = map lib.escapeShellArg fileArgs;
             };
-
          };
+
       };
 }

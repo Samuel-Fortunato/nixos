@@ -42,63 +42,58 @@ let
          '';
 in
 {
-   options.my.modules.noctalia.musicWallpaper.enable =
-      lib.mkEnableOption "Noctalia music wallpaper integration";
+   assertions = [
+      {
+         assertion = config.programs.noctalia.enable && config.wayland.windowManager.hyprland.enable;
 
-   config = lib.mkIf config.my.modules.noctalia.musicWallpaper.enable {
-      assertions = [
+         message = "Noctalia music wallpaper requires Noctalia and Hyprland.";
+      }
+   ];
+
+   home.packages = [
+      musicWallpaper
+      pkgs.playerctl
+   ];
+
+   xdg.configFile."google-chrome/NativeMessagingHosts/org.noctalia.music_artwork.json".text =
+      builtins.toJSON
          {
-            assertion = config.my.modules.noctalia.enable && config.my.modules.hyprland.enable;
-
-            message = "Noctalia music wallpaper requires Noctalia and Hyprland.";
-         }
-      ];
-
-      home.packages = [
-         musicWallpaper
-         pkgs.playerctl
-      ];
-
-      xdg.configFile."google-chrome/NativeMessagingHosts/org.noctalia.music_artwork.json".text =
-         builtins.toJSON
-            {
-               name = "org.noctalia.music_artwork";
-               description = "Noctalia YouTube Music artwork bridge";
-               path = "${artworkBridge}/bin/noctalia-youtube-artwork-bridge";
-               type = "stdio";
-               allowed_origins = [ "chrome-extension://onkigkobinmghncikdiggpnfllceifal/" ];
-            };
-      xdg.configFile."noctalia/youtube-music-extension".source = ./youtube-music-extension;
-
-      # These are selectable entries in Noctalia's existing wallpaper directory.
-      home.file."Pictures/Wallpapers/00-music-theme.png".source = "${selectorArt}/00-music-theme.png";
-      home.file."Pictures/Wallpapers/01-carroussel.png".source = "${selectorArt}/01-carroussel.png";
-
-      systemd.user.services.noctalia-music-wallpaper = {
-         Unit = {
-            Description = "Update Noctalia wallpaper from the currently playing MPRIS track";
-            PartOf = [ "graphical-session.target" ];
+            name = "org.noctalia.music_artwork";
+            description = "Noctalia YouTube Music artwork bridge";
+            path = "${artworkBridge}/bin/noctalia-youtube-artwork-bridge";
+            type = "stdio";
+            allowed_origins = [ "chrome-extension://onkigkobinmghncikdiggpnfllceifal/" ];
          };
-         Service = {
-            Type = "simple";
-            ExecStart = "${musicWallpaper}/bin/noctalia-music-wallpaper music-monitor";
-            Restart = "on-failure";
-            RestartSec = "3s";
-         };
+   xdg.configFile."noctalia/youtube-music-extension".source = ./youtube-music-extension;
+
+   # These are selectable entries in Noctalia's existing wallpaper directory.
+   home.file."Pictures/Wallpapers/00-music-theme.png".source = "${selectorArt}/00-music-theme.png";
+   home.file."Pictures/Wallpapers/01-carroussel.png".source = "${selectorArt}/01-carroussel.png";
+
+   systemd.user.services.noctalia-music-wallpaper = {
+      Unit = {
+         Description = "Update Noctalia wallpaper from the currently playing MPRIS track";
+         PartOf = [ "graphical-session.target" ];
       };
+      Service = {
+         Type = "simple";
+         ExecStart = "${musicWallpaper}/bin/noctalia-music-wallpaper music-monitor";
+         Restart = "on-failure";
+         RestartSec = "3s";
+      };
+   };
 
-      systemd.user.services.noctalia-wallpaper-carousel = {
-         Unit = {
-            Description = "Rotate ordinary wallpapers while Noctalia carousel mode is selected";
-            PartOf = [ "graphical-session.target" ];
-         };
-         Service = {
-            Type = "simple";
-            ExecStart = "${musicWallpaper}/bin/noctalia-music-wallpaper carousel-monitor";
-            Restart = "on-failure";
-            RestartSec = "3s";
-            Environment = [ "NOCTALIA_WALLPAPER_INTERVAL=600" ];
-         };
+   systemd.user.services.noctalia-wallpaper-carousel = {
+      Unit = {
+         Description = "Rotate ordinary wallpapers while Noctalia carousel mode is selected";
+         PartOf = [ "graphical-session.target" ];
+      };
+      Service = {
+         Type = "simple";
+         ExecStart = "${musicWallpaper}/bin/noctalia-music-wallpaper carousel-monitor";
+         Restart = "on-failure";
+         RestartSec = "3s";
+         Environment = [ "NOCTALIA_WALLPAPER_INTERVAL=600" ];
       };
    };
 }

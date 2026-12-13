@@ -39,6 +39,7 @@
             ./flake/hosts.nix
             inputs.flake-parts.flakeModules.modules
             ./modules/nixpkgs.nix
+            ./modules/razer.nix
             ./modules/home
             ./modules/home/fastfetch/feature.nix
             ./modules/home/kitty/feature.nix

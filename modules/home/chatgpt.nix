@@ -62,9 +62,5 @@ let
    });
 in
 {
-   options.my.modules.chatgpt.enable = lib.mkEnableOption "ChatGPT desktop";
-
-   config = lib.mkIf config.my.modules.chatgpt.enable {
-      home.packages = [ chatgpt ];
-   };
+   home.packages = [ chatgpt ];
 }

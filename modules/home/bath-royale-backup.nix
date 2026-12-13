@@ -26,7 +26,6 @@ let
 in
 {
    options.my.modules.bath-royale-backup = {
-      enable = lib.mkEnableOption "Bath Royale verified daily backup workflow";
       managerRoot = lib.mkOption {
          type = lib.types.str;
          default = "${config.home.homeDirectory}/Documents/bath_royale_manager";
@@ -34,7 +33,7 @@ in
       };
    };
 
-   config = lib.mkIf cfg.enable {
+   config = {
       assertions = [
          {
             assertion = lib.hasPrefix "/" cfg.managerRoot && !(lib.hasInfix "\n" cfg.managerRoot);

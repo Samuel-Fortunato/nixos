@@ -9,7 +9,7 @@ let
    cfg = config.my.modules.noctalia;
    repoDir = "${cfg.exporter.repoPath}/modules/home/noctalia";
    layoutPath = "${config.xdg.stateHome}/noctalia/plugins/data/omerfuyar/screen-control/layouts.json";
-   auto = cfg.screenControl.autoToggle && config.my.modules.hyprland.enable;
+   auto = cfg.screenControl.autoToggle && config.wayland.windowManager.hyprland.enable;
    noctaliaPackage = config.programs.noctalia.package;
    baseline = "${config.xdg.stateHome}/noctalia/nix-sync/layouts.json";
 
@@ -47,7 +47,7 @@ in
       description = "Enable Screen Control only while an external monitor is connected.";
    };
    # Restore declared layouts, optionally manage the plugin, and export GUI changes.
-   config = lib.mkIf cfg.enable (
+   config = lib.mkIf config.programs.noctalia.enable (
       lib.mkMerge [
          {
             # Restore layout state before Noctalia reloads the new configuration.

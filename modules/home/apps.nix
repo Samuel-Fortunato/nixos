@@ -1,39 +1,47 @@
-{
-   config,
-   lib,
-   pkgs,
-   ...
-}:
+{ lib, ... }:
 let
-   # Packages that only need a feature toggle, not a dedicated configuration module.
    apps = {
-      # Command-line tools
-      gh = pkgs.gh;
-      btop = pkgs.btop;
-
-      # File management
-      thunar = pkgs.thunar;
-      trash = pkgs.trash-cli;
-      udiskie = pkgs.udiskie;
-
-      # Web and media
-      chrome = pkgs.google-chrome;
-      spotify = pkgs.spotify;
-      loupe = pkgs.loupe;
-      showtime = pkgs.showtime;
-
-      # Desktop and engineering utilities
-      calculator = pkgs.gnome-calculator;
-      seahorse = pkgs.seahorse;
-      kicad = pkgs.kicad;
+      gh = "gh";
+      btop = "btop";
+      thunar = "thunar";
+      trash = "trash-cli";
+      udiskie = "udiskie";
+      chrome = "google-chrome";
+      spotify = "spotify";
+      showtime = "showtime";
+      calculator = "gnome-calculator";
+      seahorse = "seahorse";
+      kicad = "kicad";
    };
 in
 {
-   options.my.modules = lib.mapAttrs (name: _: {
-      enable = lib.mkEnableOption name;
-   }) apps;
-
-   config.home.packages = lib.concatLists (
-      lib.mapAttrsToList (name: pkg: lib.optional config.my.modules.${name}.enable pkg) apps
-   );
+   flake.modules.homeManager =
+      lib.mapAttrs (_: name: { pkgs, ... }: {
+         home.packages = [ pkgs.${name} ];
+      }) apps
+      // {
+         loupe =
+            {
+               config,
+               lib,
+               pkgs,
+               ...
+            }:
+            {
+               home.packages = [ pkgs.loupe ];
+               xdg.mimeApps.defaultApplications = lib.mkIf config.xdg.mimeApps.enable (
+                  lib.genAttrs [
+                     "image/png"
+                     "image/jpeg"
+                     "image/webp"
+                     "image/gif"
+                     "image/svg+xml"
+                     "image/tiff"
+                     "image/avif"
+                     "image/heic"
+                     "image/bmp"
+                  ] (_: "org.gnome.Loupe.desktop")
+               );
+            };
+      };
 }

@@ -6,7 +6,7 @@
    ...
 }:
 let
-   enabled = config.my.modules.noctalia.enable && config.my.modules.noctalia.exporter.enable;
+   enabled = config.programs.noctalia.enable && config.my.modules.noctalia.exporter.enable;
    repoPath = config.my.modules.noctalia.exporter.repoPath;
    stateDir = "${config.xdg.stateHome}/noctalia";
    syncDir = "${stateDir}/nix-sync";
@@ -48,7 +48,9 @@ let
            ${lib.escapeShellArg "${syncDir}/config.nix"} \
            ${./sync-state.py} \
            ${lib.escapeShellArg (
-              if config.my.modules.noctalia.screenControl.autoToggle && config.my.modules.hyprland.enable then
+              if
+                 config.my.modules.noctalia.screenControl.autoToggle && config.wayland.windowManager.hyprland.enable
+              then
                  "${config.xdg.configHome}/noctalia/config.toml"
               else
                  ""
