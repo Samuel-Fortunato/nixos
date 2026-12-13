@@ -1,7 +1,7 @@
 { inputs, ... }:
 {
    perSystem = { pkgs, ... }: {
-      packages.kitty = import ./package.nix {
+      packages.kitty = import ./_package.nix {
          inherit pkgs;
          inherit (inputs) nix-wrapper-modules;
       };

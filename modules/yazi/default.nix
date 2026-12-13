@@ -1,14 +1,14 @@
 { ... }:
 {
    perSystem = { config, pkgs, ... }: {
-      packages.yazi = import ./package.nix {
+      packages.yazi = import ./_package.nix {
          inherit pkgs;
          inherit (config.packages) neovim kitty;
          xdg = pkgs.xdg-utils;
          markdown = true;
          fzf = config.packages.fzf-yazi;
       };
-      packages.yazi-cli = import ./package.nix {
+      packages.yazi-cli = import ./_package.nix {
          inherit pkgs;
          inherit (config.packages) neovim;
          fzf = config.packages.fzf-yazi;
@@ -48,7 +48,7 @@
          config.programs.yazi = {
             enable = true;
             enableZshIntegration = config.programs.zsh.enable;
-            package = import ./package.nix {
+            package = import ./_package.nix {
                inherit pkgs;
                inherit (config.my.yazi)
                   neovim

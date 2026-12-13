@@ -1,7 +1,7 @@
 { inputs, ... }:
 {
    perSystem = { pkgs, ... }: {
-      packages.fastfetch = import ./package.nix {
+      packages.fastfetch = import ./_package.nix {
          inherit pkgs;
          inherit (inputs) nix-wrapper-modules;
       };

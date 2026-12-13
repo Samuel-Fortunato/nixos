@@ -20,7 +20,7 @@ let
       ];
       text = ''
          git -C ${lib.escapeShellArg repoPath} --no-pager diff HEAD -- \
-           modules/noctalia/config.nix modules/noctalia/layouts.json | delta
+           modules/noctalia/_settings/config.nix modules/noctalia/_settings/layouts.json | delta
       '';
    };
 
@@ -43,7 +43,7 @@ let
       text = ''
          exec python3 ${./export-settings.py} \
            ${lib.escapeShellArg "${stateDir}/settings.toml"} \
-           ${lib.escapeShellArg "${repoPath}/modules/noctalia/config.nix"} \
+           ${lib.escapeShellArg "${repoPath}/modules/noctalia/_settings/config.nix"} \
            ${lib.escapeShellArg monitorName} \
            ${lib.escapeShellArg "${syncDir}/config.nix"} \
            ${./sync-state.py} \
@@ -81,8 +81,8 @@ in
                  run ${pkgs.systemd}/bin/systemctl --user stop noctalia-settings-export.service noctalia-layouts-export.service || true
                fi
                run mkdir -p ${lib.escapeShellArg syncDir}
-               run install -m 600 ${./config.nix} ${lib.escapeShellArg "${syncDir}/config.nix"}
-               run install -m 600 ${./layouts.json} ${lib.escapeShellArg "${syncDir}/layouts.json"}
+               run install -m 600 ${./_settings/config.nix} ${lib.escapeShellArg "${syncDir}/config.nix"}
+               run install -m 600 ${./_settings/layouts.json} ${lib.escapeShellArg "${syncDir}/layouts.json"}
             '';
 
       # Resume watching only after settings, layouts and systemd units are restored.

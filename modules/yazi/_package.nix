@@ -15,7 +15,7 @@ pkgs.yazi.override (
       initLua = ./config/init.lua;
       plugins.folder-rules = ./config/plugins/folder-rules.yazi;
 
-      settings.yazi = import ./settings.nix {
+      settings.yazi = import ./_settings.nix {
          inherit
             lib
             neovim

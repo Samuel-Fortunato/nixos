@@ -9,6 +9,8 @@
          inputs.nixpkgs-lib.follows = "nixpkgs";
       };
 
+      import-tree.url = "github:vic/import-tree";
+
       nix-wrapper-modules = {
          url = "github:nix-community/nix-wrapper-modules";
          inputs.nixpkgs.follows = "nixpkgs";
@@ -36,49 +38,8 @@
       inputs:
       inputs.flake-parts.lib.mkFlake { inherit inputs; } {
          imports = [
-            ./flake/hosts.nix
             inputs.flake-parts.flakeModules.modules
-            ./modules/apps.nix
-            ./modules/base.nix
-            ./modules/bath-royale-backup.nix
-            ./modules/chatgpt
-            ./modules/chrome
-            ./modules/codex.nix
-            ./modules/common.nix
-            ./modules/cursor.nix
-            ./modules/desktop-commander.nix
-            ./modules/desktop.nix
-            ./modules/direnv.nix
-            ./modules/fastfetch
-            ./modules/fonts.nix
-            ./modules/fzf
-            ./modules/git.nix
-            ./modules/grub-defaults.nix
-            ./modules/gtk.nix
-            ./modules/hyprland
-            ./modules/kitty
-            ./modules/latex.nix
-            ./modules/lazygit.nix
-            ./modules/litemdview.nix
-            ./modules/ly.nix
-            ./modules/matlab.nix
-            ./modules/mega-sync.nix
-            ./modules/music-wallpaper
-            ./modules/neovim
-            ./modules/networkmanager.nix
-            ./modules/nixpkgs.nix
-            ./modules/noctalia
-            ./modules/onlyoffice.nix
-            ./modules/pipewire.nix
-            ./modules/proton-pass.nix
-            ./modules/razer.nix
-            ./modules/ripgrep.nix
-            ./modules/starship.nix
-            ./modules/tmux.nix
-            ./modules/xdg.nix
-            ./modules/yazi
-            ./modules/zathura.nix
-            ./modules/zsh.nix
+            (inputs.import-tree ./modules)
          ];
       };
 }

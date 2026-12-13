@@ -21,7 +21,7 @@ nix-wrapper-modules.wrappers.neovim.wrap {
    specs = builtins.mapAttrs (pname: data: {
       inherit pname data;
       lazy = true;
-   }) (import ./plugins.nix { inherit pkgs; });
+   }) (import ./_plugins.nix { inherit pkgs; });
 
    runtimePkgs = with pkgs; [
       # Language servers

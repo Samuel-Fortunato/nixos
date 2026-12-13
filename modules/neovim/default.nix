@@ -1,7 +1,7 @@
 { inputs, ... }:
 {
    perSystem = { pkgs, ... }: {
-      packages.neovim = import ./package.nix {
+      packages.neovim = import ./_package.nix {
          inherit pkgs;
          inherit (inputs) nix-wrapper-modules;
       };

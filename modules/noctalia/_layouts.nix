@@ -7,7 +7,7 @@
 }:
 let
    cfg = config.my.modules.noctalia;
-   repoDir = "${cfg.exporter.repoPath}/modules/noctalia";
+   repoDir = "${cfg.exporter.repoPath}/modules/noctalia/_settings";
    layoutPath = "${config.xdg.stateHome}/noctalia/plugins/data/omerfuyar/screen-control/layouts.json";
    auto = cfg.screenControl.autoToggle && config.wayland.windowManager.hyprland.enable;
    noctaliaPackage = config.programs.noctalia.package;
@@ -55,7 +55,7 @@ in
                lib.hm.dag.entryBetween [ "reloadSystemd" ] [ "noctaliaSettingsRestore" ]
                   ''
                      run ${pkgs.python3}/bin/python3 ${./layout-state.py} restore \
-                       ${./layouts.json} ${lib.escapeShellArg layoutPath} \
+                       ${./_settings/layouts.json} ${lib.escapeShellArg layoutPath} \
                        ${pkgs.systemd}/bin/systemctl
                   '';
          }

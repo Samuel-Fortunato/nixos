@@ -64,12 +64,12 @@
                value;
 
          # Apply the shared settings with this host's primary monitor name.
-         noctaliaSettings = remapMonitor (import ./config.nix { inherit pkgs; }).settings;
+         noctaliaSettings = remapMonitor (import ./_settings/config.nix { inherit pkgs; }).settings;
       in
       {
          imports = [
-            ./watcher.nix
-            ./layouts.nix
+            ./_watcher.nix
+            ./_layouts.nix
          ];
 
          # Core shell settings and GUI-to-Nix synchronization

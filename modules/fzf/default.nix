@@ -1,7 +1,7 @@
 { ... }:
 {
    perSystem = { pkgs, ... }: {
-      packages.fzf-yazi = pkgs.callPackage ./package.nix { inherit pkgs; };
+      packages.fzf-yazi = pkgs.callPackage ./_package.nix { inherit pkgs; };
    };
 
    flake.modules.homeManager.fzf =
@@ -13,7 +13,7 @@
       }:
       let
          inherit
-            (import ./file-search.nix {
+            (import ./_file-search.nix {
                inherit pkgs;
                fzf = config.programs.fzf.package;
             })
