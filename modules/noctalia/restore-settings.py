@@ -24,7 +24,7 @@ def runtime_plugins(config_file, previous, internal, hyprctl):
         ))
         if not outputs:
             raise ValueError("No monitors reported")
-        external = any(output["name"] != internal for output in outputs)
+        external = any(internal not in (output["name"], output.get("model")) for output in outputs)
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
         # Outside a running Hyprland session, retain the last runtime choice.
         # If there is no previous choice, start disabled; the watcher reconciles later.

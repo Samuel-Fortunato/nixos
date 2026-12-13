@@ -12,7 +12,7 @@ in
    config = mkHost {
       name = "nixos-laptop";
       system = "x86_64-linux";
-      monitorName = "eDP-1";
+      monitorName = "N153JMA-G51";
       systemModule = ./_system.nix;
       extraModules = [
          inputs.umbriel.nixosModules.default

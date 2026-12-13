@@ -47,6 +47,10 @@
 
    # System services
    services = {
+      # Keep the greeter at the desktop scale regardless of DRM connector numbering.
+      displayManager.noctalia-greeter.settings.output.scales =
+         "Chimei Innolux Corporation N153JMA-G51 0x00000400:1";
+
       udev.extraRules = ''
          # LabJack U12
          SUBSYSTEM=="usb", ATTR{idVendor}=="0cd5", ATTR{idProduct}=="0001", \

@@ -25,7 +25,7 @@ def reconcile(config, state, internal):
     outputs = json.loads(subprocess.check_output(["hyprctl", "-j", "monitors", "all"]))
     if not outputs:
         return
-    wanted = PLUGIN in declared and any(output["name"] != internal for output in outputs)
+    wanted = PLUGIN in declared and any(internal not in (output["name"], output.get("model")) for output in outputs)
     if wanted != (PLUGIN in actual):
         action = "enable" if wanted else "disable"
         subprocess.run(["noctalia", "msg", "plugins", action, PLUGIN], check=True)
