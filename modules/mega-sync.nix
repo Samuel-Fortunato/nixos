@@ -1,8 +1,11 @@
+{ config, ... }:
 {
+   flake.modules.homeManager.megacmd = { pkgs, ... }: {
+      home.packages = [ pkgs.megacmd ];
+   };
+
    flake.modules.homeManager.mega-sync = { pkgs, ... }: {
-      home.packages = [
-         pkgs.megacmd
-      ];
+      imports = [ config.flake.modules.homeManager.megacmd ];
 
       systemd.user.services.megacmd = {
          Unit = {
