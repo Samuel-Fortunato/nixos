@@ -1,5 +1,7 @@
-{ inputs, lib, withSystem, ... }:
+{ inputs, lib, config, withSystem, ... }:
 let
+   modules = config.flake.modules;
+
    # Host inventory shared by NixOS and standalone Home Manager configurations.
    hosts = {
       nixos-laptop = {
@@ -26,6 +28,7 @@ let
       inherit (host) system;
       modules = [
          ../configuration.nix
+         modules.nixos.nixpkgs
          host.directory
          inputs.minegrub-theme.nixosModules.default
       ] ++ host.extraModules;
@@ -35,7 +38,7 @@ let
       inputs.home-manager.lib.homeManagerConfiguration {
          inherit pkgs;
          modules = [
-            ../modules/home
+            modules.homeManager.base
             ../profiles/home
             (host.directory + "/home.nix")
             { programs.home-manager.enable = true; }

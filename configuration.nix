@@ -11,8 +11,6 @@
    );
 
    # Nix and package management
-   nixpkgs.config.allowUnfree = true;
-
    nix = {
       settings.experimental-features = [
          "nix-command"

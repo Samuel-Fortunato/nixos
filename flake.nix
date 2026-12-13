@@ -36,7 +36,14 @@
       inputs.flake-parts.lib.mkFlake { inherit inputs; } {
          imports = [
             ./flake/hosts.nix
-            ./flake/packages.nix
+            inputs.flake-parts.flakeModules.modules
+            ./modules/nixpkgs.nix
+            ./modules/home
+            ./modules/home/fastfetch/feature.nix
+            ./modules/home/kitty/feature.nix
+            ./modules/home/neovim/feature.nix
+            ./modules/home/fzf/feature.nix
+            ./modules/home/yazi/feature.nix
          ];
       };
 }
