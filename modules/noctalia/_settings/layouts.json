@@ -405,6 +405,68 @@
           "y": 60
         }
       }
+    },
+    "Chimei Innolux Corporation N153JMA-G51 0x00000400\nSamsung Electric Company S24D300 0x5A5A4158": {
+      "original": {
+        "Chimei Innolux Corporation N153JMA-G51 0x00000400": {
+          "enabled": true,
+          "hdr": false,
+          "mirror": "",
+          "mode": "1920x1200@165.00",
+          "scale": 1,
+          "sdrBrightness": 1,
+          "tenBit": false,
+          "transform": 0,
+          "vrr": 0,
+          "workspaces": "",
+          "x": 0,
+          "y": 0
+        },
+        "Samsung Electric Company S24D300 0x5A5A4158": {
+          "enabled": true,
+          "hdr": false,
+          "mirror": "",
+          "mode": "1920x1080@60.00",
+          "scale": 1,
+          "sdrBrightness": 1,
+          "tenBit": false,
+          "transform": 0,
+          "vrr": 0,
+          "workspaces": "",
+          "x": 1920,
+          "y": 0
+        }
+      },
+      "screens": {
+        "Chimei Innolux Corporation N153JMA-G51 0x00000400": {
+          "enabled": true,
+          "hdr": false,
+          "mirror": "",
+          "mode": "1920x1200@165.00",
+          "scale": 1,
+          "sdrBrightness": 1,
+          "tenBit": false,
+          "transform": 0,
+          "vrr": 0,
+          "workspaces": "",
+          "x": 1920,
+          "y": 0
+        },
+        "Samsung Electric Company S24D300 0x5A5A4158": {
+          "enabled": true,
+          "hdr": false,
+          "mirror": "",
+          "mode": "1920x1080@60.00",
+          "scale": 1,
+          "sdrBrightness": 1,
+          "tenBit": false,
+          "transform": 0,
+          "vrr": 0,
+          "workspaces": "",
+          "x": 0,
+          "y": 60
+        }
+      }
     }
   },
   "ruled": {}
