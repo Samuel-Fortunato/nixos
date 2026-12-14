@@ -45,6 +45,7 @@ in
             bath-royale-backup
             razer
             desktop-commander
+            stayfree
          ];
          my.desktop-commander.autoStart = true;
          my.noctalia = {

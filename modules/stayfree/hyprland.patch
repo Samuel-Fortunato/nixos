@@ -1,0 +1,69 @@
+--- a/node_modules/get-windows/lib/linux.js
++++ b/node_modules/get-windows/lib/linux.js
+@@ -7,6 +7,26 @@
+ const execFile = promisify(childProcess.execFile);
+ const readFile = promisify(fs.readFile);
+ const readlink = promisify(fs.readlink);
++
++/* StayFree Hyprland compatibility */
++const onHyprland = () => (process.env.XDG_CURRENT_DESKTOP || '').toLowerCase().includes('hyprland');
++
++const hyprlandWindow = info => {
++	if (!info || !info.address || info.address === '0x0') return undefined;
++	const pid = Number(info.pid) || 0;
++	return {
++		platform: 'linux',
++		title: info.title || null,
++		id: Number.parseInt(info.address, 16),
++		owner: {name: info.class || '', processId: pid, path: getPathByPidSync(pid)},
++		bounds: {x: info.at?.[0] || 0, y: info.at?.[1] || 0,
++			width: info.size?.[0] || 0, height: info.size?.[1] || 0},
++		memoryUsage: getMemoryUsageByPidSync(pid),
++	};
++};
++
++const hyprctlSync = command => JSON.parse(childProcess.execFileSync('hyprctl', ['-j', command], {encoding: 'utf8', timeout: 5000}));
++const hyprctlAsync = async command => JSON.parse((await execFile('hyprctl', ['-j', command], {timeout: 5000})).stdout);
+ 
+ const xpropBinary = 'xprop';
+ const xwininfoBinary = 'xwininfo';
+@@ -190,6 +210,9 @@
+ }
+ 
+ export async function activeWindow() {
++	if (onHyprland()) {
++		try { return hyprlandWindow(await hyprctlAsync('activewindow')); } catch { return undefined; }
++	}
+ 	try {
+ 		const {stdout: activeWindowIdStdout} = await execFile(xpropBinary, xpropActiveArguments);
+ 		const activeWindowId = getActiveWindowId(activeWindowIdStdout);
+@@ -201,6 +224,9 @@
+ }
+ 
+ export function activeWindowSync() {
++	if (onHyprland()) {
++		try { return hyprlandWindow(hyprctlSync('activewindow')); } catch { return undefined; }
++	}
+ 	try {
+ 		const activeWindowIdStdout = childProcess.execFileSync(xpropBinary, xpropActiveArguments, {encoding: 'utf8'});
+ 		const activeWindowId = getActiveWindowId(activeWindowIdStdout);
+@@ -212,6 +238,9 @@
+ }
+ 
+ export async function openWindows() {
++	if (onHyprland()) {
++		try { return (await hyprctlAsync('clients')).map(hyprlandWindow).filter(Boolean); } catch { return []; }
++	}
+ 	try {
+ 		const {stdout: openWindowIdStdout} = await execFile(xpropBinary, xpropOpenArguments);
+ 
+@@ -256,6 +285,9 @@
+ }
+ 
+ export function openWindowsSync() {
++	if (onHyprland()) {
++		try { return hyprctlSync('clients').map(hyprlandWindow).filter(Boolean); } catch { return []; }
++	}
+ 	try {
+ 		const openWindowIdStdout = childProcess.execFileSync(xpropBinary, xpropOpenArguments, {encoding: 'utf8'});
+ 		const windowsIds = openWindowIdStdout

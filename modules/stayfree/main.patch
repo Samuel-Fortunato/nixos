@@ -1,0 +1,132 @@
+--- a/out/index.js
++++ b/out/index.js
+@@ -18,7 +18,7 @@
+ import { activeWindow as jP, openWindows as $P } from "get-windows";
+ import dh from "node-cron";
+ import { compare as RP } from "semver";
+-import { exec as rd } from "node:child_process";
++import { exec as rd, execFileSync as sfExec } from "node:child_process";
+ import { LRUCache as BP } from "lru-cache";
+ import nn, { join as UP } from "path";
+ import qP from "fs";
+@@ -21992,8 +21992,40 @@
+       throw Error("getAppOverlayBounds: Unsupported type=" + JSON.stringify(i));
+   }
+ }
++const sfHypr = process.platform === "linux" && (process.env.XDG_CURRENT_DESKTOP || "").toLowerCase().includes("hyprland");
++const sfClients = () => JSON.parse(sfExec("hyprctl", ["-j", "clients"], {encoding:"utf8", timeout:1500}));
++const sfOverlayTitle = "StayFree - Blocked";
++function sfAlignOverlay(win, targetId) {
++  try {
++    const clients = sfClients();
++    const target = clients.find(w => Number.parseInt(w.address,16) === targetId && w.mapped && !w.hidden);
++    const overlay = clients.find(w => w.pid === process.pid && w.title === sfOverlayTitle && w.mapped);
++    if (!target || !target.visible) return false;
++    if (!overlay) return true;
++    const window = JSON.stringify("address:" + overlay.address);
++    const calls = [];
++    if (overlay.workspace.name !== target.workspace.name)
++      calls.push('hl.dispatch(hl.dsp.window.move({window:'+window+',workspace:'+JSON.stringify(target.workspace.name)+',follow:false}))');
++    if (!overlay.floating)
++      calls.push('hl.dispatch(hl.dsp.window.float({window:'+window+',action:"set"}))');
++    if (overlay.at[0] !== target.at[0] || overlay.at[1] !== target.at[1])
++      calls.push('hl.dispatch(hl.dsp.window.move({window:'+window+',x:'+target.at[0]+',y:'+target.at[1]+',relative:false}))');
++    if (overlay.size[0] !== target.size[0] || overlay.size[1] !== target.size[1]) {
++      win.setSize(target.size[0], target.size[1]);
++      calls.push('hl.dispatch(hl.dsp.window.resize({window:'+window+',x:'+target.size[0]+',y:'+target.size[1]+',relative:false}))');
++    }
++    const active = JSON.parse(sfExec("hyprctl", ["-j","activewindow"], {encoding:"utf8",timeout:1500}));
++    if (active.address === target.address) {
++      calls.push('hl.dispatch(hl.dsp.window.alter_zorder({window:'+window+',mode:"top"}))');
++      calls.push('hl.dispatch(hl.dsp.focus({window:'+window+'}))');
++    }
++    if (calls.length) sfExec("hyprctl", ["eval", calls.map(c=>c.replaceAll("window:","window=").replaceAll("workspace:","workspace=").replaceAll("follow:","follow=").replaceAll("action:","action=").replaceAll("x:","x=").replaceAll("y:","y=").replaceAll("relative:","relative=").replaceAll("mode:","mode=")).join(";")], {encoding:"utf8",timeout:1500});
++    return true;
++  } catch (error) { console.error("StayFree Hyprland overlay:", error); return true; }
++}
+ function lc(e, t) {
+   let i = new uy(e);
++  if (sfHypr) return i;
+   return i = eo({
+     windows: () => i.screenToDip(t),
+     mac: () => i,
+@@ -22103,7 +22135,7 @@
+         const f = Object.entries(n).find(
+           ([, h]) => h === m
+         )?.[0];
+-        f && f !== "blocked" && i.emit("close-overlay-forcefully");
++        f && f !== "blocked" && !sfHypr && i.emit("close-overlay-forcefully");
+       }
+     }), p.on("closed", () => {
+       n[c] === p && delete n[c];
+@@ -22140,12 +22172,16 @@
+       if (!u) return;
+       n.blocked ??= a("blocked", {
+         frame: !1,
+-        transparent: !0,
+-        resizable: !1,
++        ...(sfHypr ? {title: sfOverlayTitle, transparent: false, backgroundColor:"#303030"} : {transparent:true}),
++        resizable: sfHypr,
+         movable: !1,
+         hiddenInMissionControl: !0,
+         ...u
+       });
++      if (sfHypr) {
++        n.blocked.setTitle(sfOverlayTitle);
++        n.blocked.on("page-title-updated", event => event.preventDefault());
++      }
+       const d = BC(u, n.blocked, c);
+       return n.blocked.setBounds(d), n.blocked.setVisibleOnAllWorkspaces(!0, { visibleOnFullScreen: !0 }), n.blocked.setAlwaysOnTop(!0, "screen-saver"), n.blocked.webContents.on("did-finish-load", () => {
+         n.blocked?.webContents.send("show-overlay-screen", c);
+@@ -22182,6 +22218,7 @@
+       n["floating-timer"]?.close();
+     },
+     initTray: async () => {
++      if (sfHypr) return;
+       if (!await r()) {
+         l.destroyTray();
+         return;
+@@ -22207,6 +22244,7 @@
+      * This can happen on macOS when app runs in background-only mode (no windows, dock hidden).
+      */
+     ensureTrayHealth: async () => {
++      if (sfHypr) return;
+       await r() && (fi == null || fi.isDestroyed()) && (customLogger?.warn("Tray was destroyed unexpectedly, recreating..."), fi = void 0, await l.initTray());
+     },
+     destroyTray: () => {
+@@ -29932,6 +29970,7 @@
+   }
+   getAppIdForResult(t) {
+     const i = t.owner.name.replace(".exe", "");
++    if (sfHypr && i.toLowerCase() === "stayfree") return "StayFree";
+     if (this.platform === "win32") {
+       const n = this.getHostedAppTitleCorrections()[i];
+       if (n) {
+@@ -32759,6 +32798,10 @@
+     a?.close(), o = void 0, r = [], i.setNeedsFrequentWindowScans(!1);
+   };
+   function u(f, h, g) {
++    if (sfHypr && o?.result?.id) {
++      if (h.appId !== o.appId || !sfAlignOverlay(f, o.result.id)) g();
++      return;
++    }
+     r.includes(o?.appId ?? "") ? g() : s?.appId === o?.appId ? !zo.getFocusedWindow() && l && (p(l, h), f.webContents.send("show-overlay-screen", h), f.setVisibleOnAllWorkspaces(!0, { visibleOnFullScreen: !0 }), f.setAlwaysOnTop(!0, "screen-saver"), f.showInactive()) : s?.appId !== n && g();
+   }
+   function d(f, h) {
+@@ -32768,7 +32811,15 @@
+     };
+     yi.removeHandler("renderer-overlay-screen-config"), Ii("renderer-overlay-screen-config", g), i.setNeedsFrequentWindowScans(!0), a = e.showOverlayScreen(f, l), a?.on("closed", () => {
+       a = void 0, i.setNeedsFrequentWindowScans(!1);
+-    }), t.on("close-overlay-forcefully", () => h());
++    }), sfHypr && a && (() => {
++      const win = a, targetId = o?.result?.id;
++      if (!targetId) return;
++      const timer = setInterval(() => {
++        if (!win.isDestroyed()) sfAlignOverlay(win, targetId);
++      }, 5000);
++      win.once("closed", () => clearInterval(timer));
++      sfAlignOverlay(win, targetId);
++    })(), t.on("close-overlay-forcefully", () => h());
+   }
+   function p(f, h, g = !0) {
+     a && (a.resizable = !0, a.movable = !0, a.setBounds(BC(f, a, h), g), a.resizable = !1, a.movable = !1);
