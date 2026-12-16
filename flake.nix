@@ -4,6 +4,11 @@
    inputs = {
       nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+      vimtex = {
+         url = "github:lervag/vimtex/master";
+         flake = false;
+      };
+
       flake-parts = {
          url = "github:hercules-ci/flake-parts";
          inputs.nixpkgs-lib.follows = "nixpkgs";

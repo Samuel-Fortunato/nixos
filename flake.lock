@@ -172,7 +172,8 @@
         "nix-wrapper-modules": "nix-wrapper-modules",
         "nixos-wsl": "nixos-wsl",
         "nixpkgs": "nixpkgs",
-        "umbriel": "umbriel"
+        "umbriel": "umbriel",
+        "vimtex": "vimtex"
       }
     },
     "umbriel": {
@@ -192,6 +193,23 @@
         "owner": "noctalia-dev",
         "ref": "cachix",
         "repo": "umbriel",
+        "type": "github"
+      }
+    },
+    "vimtex": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797321917,
+        "narHash": "sha256-+ZQGVSwKx+iOggcVgmtnqbmmiYjy0ouk4Z3X5vHEv+Q=",
+        "owner": "lervag",
+        "repo": "vimtex",
+        "rev": "fe5f36bf024b12388c70b1027a75568d3b763146",
+        "type": "github"
+      },
+      "original": {
+        "owner": "lervag",
+        "ref": "master",
+        "repo": "vimtex",
         "type": "github"
       }
     },

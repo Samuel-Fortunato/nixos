@@ -1,4 +1,4 @@
-{ pkgs }:
+{ pkgs, vimtex }:
 with pkgs.vimPlugins;
 {
    "Comment.nvim" = comment-nvim;
@@ -71,6 +71,9 @@ with pkgs.vimPlugins;
    "render-markdown.nvim" = render-markdown-nvim;
    "snacks.nvim" = snacks-nvim;
    "trouble.nvim" = trouble-nvim;
-   vimtex = vimtex;
+   vimtex = pkgs.vimPlugins.vimtex.overrideAttrs (_: {
+      version = "unstable-${builtins.substring 0 8 vimtex.lastModifiedDate}";
+      src = vimtex;
+   });
    "which-key" = which-key-nvim;
 }

@@ -3,7 +3,7 @@
    perSystem = { pkgs, ... }: {
       packages.neovim = import ./_package.nix {
          inherit pkgs;
-         inherit (inputs) nix-wrapper-modules;
+         inherit (inputs) nix-wrapper-modules vimtex;
       };
    };
 

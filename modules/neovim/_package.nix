@@ -1,4 +1,4 @@
-{ pkgs, nix-wrapper-modules }:
+{ pkgs, nix-wrapper-modules, vimtex }:
 nix-wrapper-modules.wrappers.neovim.wrap {
    inherit pkgs;
 
@@ -21,7 +21,7 @@ nix-wrapper-modules.wrappers.neovim.wrap {
    specs = builtins.mapAttrs (pname: data: {
       inherit pname data;
       lazy = true;
-   }) (import ./_plugins.nix { inherit pkgs; });
+   }) (import ./_plugins.nix { inherit pkgs vimtex; });
 
    runtimePkgs = with pkgs; [
       # Language servers
@@ -44,5 +44,6 @@ nix-wrapper-modules.wrappers.neovim.wrap {
       fd
       lazygit
       trash-cli
+      poppler-utils
    ];
 }

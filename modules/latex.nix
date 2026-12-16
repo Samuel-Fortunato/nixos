@@ -38,6 +38,7 @@
                # Mathematics and scientific notation
                mdwtools
                siunitx
+               preview
 
                # Tables and page layout
                booktabs
