@@ -61,6 +61,8 @@
                # to be organized
                pgfplots
                cm-super
+               mathtools
+               listings
             ]
          );
       in
