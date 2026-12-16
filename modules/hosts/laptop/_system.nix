@@ -42,6 +42,7 @@
       bluetooth = {
          enable = true;
          powerOnBoot = true;
+         settings.General.ReverseServiceDiscovery = false;
       };
    };
 
