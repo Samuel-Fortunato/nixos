@@ -13,15 +13,15 @@
                   [ patchAnchor ]
                   [
                      ''
-                        # Allow the second instance to request a fresh window instead of focusing one.
+                        # Use the upstream fresh-window helper for explicit second-instance requests.
                         replaceInBundle 1 \
-                          'te=async(e,t)=>{try{let r=eM.getPrimaryWindow()??await eL("/")' \
-                          'te=async(e,t,fresh=!1)=>{try{let r=(fresh?null:eM.getPrimaryWindow())??await eL("/")'
+                          'tf=async e=>{try{let t=await eq(' \
+                          'tf=async e=>{try{if("new-window"===e){await eH("/");return}let t=await eq('
 
-                        # Preserve deep-link and file handling before checking the new flag.
+                        # Keep file and deep-link requests ahead of the new-window flag.
                         replaceInBundle 1 \
-                          'if(e6.deepLinks.queueProcessArgs(e)){n&&te();return}n?te():' \
-                          'if(e6.deepLinks.queueProcessArgs(e)){n&&te();return}if(e.includes("--new-window"))return void te(void 0,void 0,!0);n?te():'
+                          'i?tf("file"):n||tf("shortcut")' \
+                          'i?tf("file"):n||tf(e.includes("--new-window")?"new-window":"shortcut")'
 
                         for js in app/.vite/build/*.js; do node --check''
                   ]
