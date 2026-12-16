@@ -12,6 +12,7 @@ let
          "ui_scale" = 1.0;
       };
       "audio" = {
+         "application_volume_sinks" = [ ];
          "colorize_icons" = false;
          "enable_notification_sounds" = true;
          "enable_overdrive" = false;
@@ -759,6 +760,7 @@ let
             "enabled" = true;
             "speed" = 1.0;
          };
+         "app_icon_source" = "desktop";
          "avatar_path" = "/home/samuel/Pictures/avatar.png";
          "button_borders" = true;
          "card_borders" = true;
@@ -868,11 +870,9 @@ let
          "screenshot" = {
             "annotate" = false;
             "append_mode_suffix" = true;
-            "close_on_copy" = true;
-            "close_on_save" = true;
             "confirm_region" = true;
-            "copy_on_close" = false;
             "copy_to_clipboard" = true;
+            "delete_clears_clipboard" = true;
             "directory" = "~/Pictures/Screenshots/";
             "filename_pattern" = "";
             "format" = "png";
@@ -1068,6 +1068,7 @@ let
                   "post_action" = "";
                   "post_hook" = "$HOME/.nix-profile/bin/noctalia-gtk-live {{ mode }}";
                   "pre_hook" = "";
+                  "requires_path" = "";
                };
                "gtk4_live" = {
                   "compare_to" = "";
@@ -1082,6 +1083,7 @@ let
                   "post_action" = "";
                   "post_hook" = "";
                   "pre_hook" = "";
+                  "requires_path" = "";
                };
                "hyprland_live" = {
                   "compare_to" = "";
@@ -1097,6 +1099,7 @@ let
                   "post_hook" =
                      "hyprctl eval 'local p = (os.getenv(\"XDG_CONFIG_HOME\") or os.getenv(\"HOME\") .. \"/.config\") .. \"/noctalia/hyprland-live.lua\"; local f = assert(io.open(p, \"r\")); local s = f:read(\"*a\"); f:close(); assert(load(s, \"@\" .. p))().apply_theme()'";
                   "pre_hook" = "";
+                  "requires_path" = "";
                };
                "nvim_base16" = {
                   "compare_to" = "";
@@ -1111,6 +1114,7 @@ let
                   "post_action" = "";
                   "post_hook" = "pkill -SIGUSR1 -x -u $(id -u) nvim || true";
                   "pre_hook" = "";
+                  "requires_path" = "";
                };
                "zathura_live" = {
                   "compare_to" = "";
@@ -1126,6 +1130,7 @@ let
                   "post_action" = "";
                   "post_hook" = "$HOME/.nix-profile/bin/noctalia-zathura-live";
                   "pre_hook" = "";
+                  "requires_path" = "";
                };
             };
          };
