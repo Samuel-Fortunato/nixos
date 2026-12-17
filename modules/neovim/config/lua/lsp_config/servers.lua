@@ -1,6 +1,15 @@
 require("lsp_config.clangd").setup()
 
-local servers = { "clangd", "basedpyright", "texlab", "lua_ls", "nixd" }
+local servers = {
+	"clangd",
+	"basedpyright",
+	"texlab",
+	"lua_ls",
+	"nixd",
+	"html",
+	"cssls",
+}
+
 local matlab_server = vim.fn.expand("~/.local/share/MATLAB-language-server/out/index.js")
 if vim.fn.executable("distrobox") == 1 and vim.fn.filereadable(matlab_server) == 1 then
 	vim.lsp.config("matlab_ls", {

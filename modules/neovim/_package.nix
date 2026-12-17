@@ -30,6 +30,7 @@ nix-wrapper-modules.wrappers.neovim.wrap {
       basedpyright
       texlab
       nixd
+      vscode-langservers-extracted
 
       # Formatters and linters
       ruff
