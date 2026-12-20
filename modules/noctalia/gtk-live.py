@@ -23,6 +23,28 @@ def write_if_changed(path, content):
         temporary.unlink(missing_ok=True)
 
 
+def update_user_css(directory, version):
+    # Noctalia regenerates GTK themes on wallpaper/color changes. Keep the
+    # Zathura blur import in GTK4 gtk.css so the effect survives those updates.
+    # GTK3 does not support this GTK4 backdrop-filter rule.
+    user_css = directory / "gtk.css"
+    user = user_css.read_text() if user_css.exists() else ""
+    # Remove old managed imports before prepending them again: avoids duplicates
+    # across theme updates while preserving unrelated user-defined CSS.
+    user = re.sub(
+        r'^\s*@import\s+url\("(?:noctalia(?:-live)?|zathura-blur)\.css"\);[ \t]*\n?',
+        "", user, flags=re.M,
+    )
+    if version == "4.0":
+        # Libadwaita still needs the GTK4 user CSS; GTK3 must not retain
+        # a higher-priority, cached copy of the palette.
+        imports = '@import url("noctalia-live.css");\n'
+        if (directory / "zathura-blur.css").is_file():
+            imports += '@import url("zathura-blur.css");\n'
+        user = imports + user
+    write_if_changed(user_css, user)
+
+
 def apply(base, mode):
     if mode not in ("light", "dark"):
         raise ValueError(f"Invalid theme mode: {mode}")
@@ -50,15 +72,7 @@ def apply(base, mode):
             f'@import url("{extensions.as_uri()}");',
         )
         styles[version] = f'@import url("{(base / f"gtk-{version}" / "gtk.css").as_uri()}");\n' + text
-        user_css = directory / "gtk.css"
-        user = user_css.read_text() if user_css.exists() else ""
-        # Remove only Noctalia's old/new import, preserving other user CSS.
-        user = re.sub(r'^\s*@import\s+url\("noctalia(?:-live)?\.css"\);[ \t]*\n?', "", user, flags=re.M)
-        # Libadwaita still needs the GTK4 user CSS; GTK3 must not retain
-        # a higher-priority, cached copy of the palette.
-        if version == "4.0":
-            user = '@import url("noctalia-live.css");\n' + user
-        write_if_changed(user_css, user)
+        update_user_css(directory, version)
     def theme_matches(name):
         theme = data / "themes" / name
         return all(
