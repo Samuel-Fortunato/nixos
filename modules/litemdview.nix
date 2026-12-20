@@ -12,7 +12,7 @@
             {
                home.packages = [ pkgs.litemdview ];
 
-               # XDG default Markdown viewer
+               # XDG desktop entry for the Markdown viewer
                xdg = lib.mkIf config.xdg.mimeApps.enable {
                   desktopEntries.litemdview-viewer = {
                      name = "LiteMDview";
@@ -23,11 +23,6 @@
                      ];
                      categories = [ "Utility" ];
                      noDisplay = true;
-                  };
-
-                  mimeApps.defaultApplications = {
-                     "text/markdown" = "litemdview-viewer.desktop";
-                     "text/x-markdown" = "litemdview-viewer.desktop";
                   };
                };
             }

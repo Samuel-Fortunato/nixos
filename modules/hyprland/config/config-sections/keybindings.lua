@@ -79,11 +79,8 @@ hl.bind(mainMod .. " + apostrophe",
 hl.bind(mainMod .. " + SHIFT + apostrophe",
 	hl.dsp.window.move({ workspace = "emptym" }))
 
--- Special workspaces: W = WhatsApp, S = Spotify, A = scratchpad
-for _, letter in ipairs({ "W", "S", "A" }) do
-	hl.bind(mainMod .. " + " .. letter, hl.dsp.workspace.toggle_special(letter))
-	hl.bind(mainMod .. " + SHIFT + " .. letter, hl.dsp.window.move({ workspace = "special:" .. letter, follow = false }))
-end
+-- Dedicated apps and generic scratchpad share the same movement convention.
+require("config-sections.special-workspaces").bind(mainMod)
 hl.bind(mainMod .. "+UP", hl.dsp.window.move({ workspace = "special:A", follow = false }))
 hl.bind(mainMod .. "+DOWN", hl.dsp.window.move({ workspace = "+0" }))
 
@@ -177,8 +174,7 @@ hl.bind("XF86Calculator", hl.dsp.exec_cmd(prog.calculator))
 hl.bind("PRINT", hl.dsp.exec_cmd(noctalia .. "screenshot-region"))
 hl.bind("CTRL + PRINT", hl.dsp.exec_cmd(noctalia .. "screenshot-fullscreen pick"))
 hl.bind("SHIFT + PRINT", hl.dsp.exec_cmd(noctalia .. "screenshot-annotate"))
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(prog.fileManager))
-hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd(prog.guiFileManager))
+hl.bind(mainMod .. " + CTRL + E", hl.dsp.exec_cmd(prog.guiFileManager))
 
 -- Noctalia panels
 hl.bind(mainMod .. "+DELETE", hl.dsp.exec_cmd(noctalia .. "panel-toggle session"))

@@ -23,13 +23,9 @@
                   };
                   mimeApps = {
                      enable = true;
-                     defaultApplications =
-                        (lib.optionalAttrs config.programs.yazi.enable {
-                           "inode/mount-point" = "yazi.desktop";
-                        })
-                        // (lib.optionalAttrs config.programs.zathura.enable {
-                           "application/pdf" = "org.pwmt.zathura.desktop";
-                        });
+                     defaultApplications = import ./_default-apps.nix {
+                        inherit config lib pkgs;
+                     };
                   };
                };
             }

@@ -58,22 +58,6 @@ hl.layer_rule({
 	blur_popups = true,
 })
 
--- WhatsApp (Chrome window)
-hl.window_rule({
-	name = "whatsapp-workspace",
-	match = {
-		class = "^chrome-hnpfjngllnobngcgfapefoaidbinmjnm-Default$",
-	},
-	workspace = "special:W",
-})
-
--- Spotify
-hl.window_rule({
-	name = "spotify-workspace",
-	match = { class = "^Spotify$" },
-	workspace = "special:S",
-})
-
 -- Extra gaps for special workspaces
 hl.workspace_rule({
 	workspace = "s[true]",

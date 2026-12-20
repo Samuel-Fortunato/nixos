@@ -5,19 +5,19 @@
    xdg,
    markdown,
 }:
+let
+   # Opening a single directory starts an editor session rooted in that directory.
+   # For files or a mixed selection, preserve Yazi's current working directory.
+   prepareEdit = ''
+      set -- %s
+      if [ "$#" -eq 1 ] && [ -d "$1" ]; then
+         cd -- "$1" || exit 1
+         set -- .
+      fi
+   '';
+in
 {
-   open.prepend_rules = [
-      # Folders
-      {
-         url = "*/";
-         use = [
-            "open"
-            "reveal"
-            "edit"
-         ];
-      }
-   ]
-   ++ lib.optionals (xdg != null) [
+   open.prepend_rules = lib.optionals (xdg != null) [
       # Website shortcuts
       {
          url = "*.desktop";
@@ -46,20 +46,25 @@
    # Offer only openers whose corresponding modules are enabled.
    opener =
       lib.optionalAttrs (neovim != null) {
-         edit = [
-            {
-               run = "${lib.escapeShellArg (lib.getExe' neovim "nvim")} %s";
-               block = true;
-               desc = "Neovim";
-               for = "unix";
-            }
-         ]
-         ++ lib.optional (kitty != null) {
-            run = "${lib.escapeShellArg (lib.getExe' kitty "kitty")} --directory \"$PWD\" ${lib.escapeShellArg (lib.getExe' neovim "nvim")} %s";
+         edit = lib.optional (kitty != null) {
+            run = ''
+               ${prepareEdit}
+               exec env -u YAZI_EXPLORER_WORKSPACE ${lib.escapeShellArg (lib.getExe' kitty "kitty")} --directory "$PWD" ${lib.escapeShellArg (lib.getExe' neovim "nvim")} "$@"
+            '';
             orphan = true;
             desc = "Neovim (New Window)";
             for = "unix";
-         };
+         } ++ [
+            {
+               run = ''
+                  ${prepareEdit}
+                  exec ${lib.escapeShellArg (lib.getExe' neovim "nvim")} "$@"
+               '';
+               block = true;
+               desc = "Neovim (Current Window)";
+               for = "unix";
+            }
+         ];
       }
       // lib.optionalAttrs (xdg != null) {
          desktop-link = [
