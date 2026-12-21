@@ -17,6 +17,13 @@ in
       extraModules = [
          inputs.umbriel.nixosModules.default
          modules.nixos.desktop
+         modules.nixos.customization-lock
+         {
+            my.customizationLock = {
+               enable = true;
+               windows = [ "09:00-23:00" ];
+            };
+         }
          modules.nixos.razer
       ];
 

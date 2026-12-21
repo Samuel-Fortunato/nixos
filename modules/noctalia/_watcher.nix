@@ -24,6 +24,25 @@ let
       '';
    };
 
+   deferred = pkgs.writeShellApplication {
+      name = "noctalia-deferred";
+      runtimeInputs = [ pkgs.git ];
+      text = ''
+         if [[ $# != 1 || ( $1 != diff && $1 != apply ) ]]; then
+            echo "Usage: noctalia-deferred diff|apply" >&2
+            exit 2
+         fi
+         status=0
+         ${lib.concatMapStringsSep "\n" (file: ''
+            ${pkgs.python3}/bin/python3 ${./sync-state.py} "$1" \
+               ${lib.escapeShellArg "${repoPath}/modules/noctalia/_settings/${file}"} \
+               ${lib.escapeShellArg "${syncDir}/${file}"} \
+               ${pkgs.nix}/bin/nix-instantiate || status=1
+         '') [ "config.nix" "layouts.json" ]}
+         exit "$status"
+      '';
+   };
+
    noctaliaPackage =
       if config.programs.noctalia.package != null then
          config.programs.noctalia.package
@@ -67,7 +86,7 @@ in
    };
 
    config = lib.mkIf enabled {
-      home.packages = [ diff ];
+      home.packages = [ diff deferred ];
 
       # Stop watchers before linking the new generation and snapshot the applied state.
       # This prevents intermediate activation changes from being exported to Git.

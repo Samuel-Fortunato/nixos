@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
 """Merge changes from a GUI snapshot into a writable Git checkout."""
 
+import difflib
+import errno
+import fcntl
+import json
 import os
 import stat
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -20,15 +25,14 @@ def atomic_write(path, content, mode=0o600):
         Path(name).unlink(missing_ok=True)
 
 
-def sync(target, baseline, incoming, validate):
-    """Use the last observed GUI state as the merge base, never Git HEAD."""
+def validate_target(target):
     if target.is_symlink() or not target.is_file():
         raise ValueError(f"Refusing to overwrite unmanaged file: {target}")
+
+
+def apply_delta(target, previous, incoming, validate):
+    validate_target(target)
     current = target.read_bytes()
-    if not baseline.exists():
-        # Activation normally seeds this from the applied configuration.
-        raise RuntimeError(f"Missing sync baseline: {baseline}; run home-manager switch")
-    previous = baseline.read_bytes()
     if previous == incoming:
         return
 
@@ -73,4 +77,87 @@ def sync(target, baseline, incoming, validate):
         atomic_write(target, merged, stat.S_IMODE(target.stat().st_mode))
         print(f"Synced GUI changes to {target}")
 
-    atomic_write(baseline, incoming)
+
+def pending_path(baseline):
+    return baseline.with_name(baseline.name + ".pending.json")
+
+
+def save_pending(path, previous, incoming):
+    data = {"base": previous.decode("utf-8"), "incoming": incoming.decode("utf-8")}
+    atomic_write(path, json.dumps(data, ensure_ascii=False).encode("utf-8"))
+
+
+def sync(target, baseline, incoming, validate):
+    # Use the last observed GUI state as the merge base, never Git HEAD.
+    if not baseline.exists():
+        raise RuntimeError(f"Missing sync baseline: {baseline}; run home-manager switch")
+    with baseline.with_name(baseline.name + ".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        validate_target(target)
+        previous = baseline.read_bytes()
+        if previous == incoming:
+            return
+
+        pending = pending_path(baseline)
+        if pending.exists():
+            # Activation can reset the GUI baseline. Preserve deferred edits
+            # from an earlier baseline until they have been reviewed.
+            data = json.loads(pending.read_bytes())
+            if data["base"].encode("utf-8") == previous and data["incoming"].encode("utf-8") != incoming:
+                save_pending(pending, previous, incoming)
+            return
+        if os.statvfs(target.parent).f_flag & os.ST_RDONLY:
+            save_pending(pending, previous, incoming)
+            return
+        try:
+            apply_delta(target, previous, incoming, validate)
+        except OSError as error:
+            if error.errno != errno.EROFS:
+                raise
+            save_pending(pending, previous, incoming)
+            return
+        atomic_write(baseline, incoming)
+
+
+def review(action, target, baseline, nix_instantiate):
+    pending = pending_path(baseline)
+    if not pending.parent.exists():
+        return
+    with baseline.with_name(baseline.name + ".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if not pending.exists():
+            return
+        data = json.loads(pending.read_bytes())
+        if action == "diff":
+            sys.stdout.writelines(difflib.unified_diff(
+                data["base"].splitlines(keepends=True),
+                data["incoming"].splitlines(keepends=True),
+                fromfile=f"{target.name} (base)",
+                tofile=f"{target.name} (deferred)",
+            ))
+            return
+        if os.statvfs(target.parent).f_flag & os.ST_RDONLY:
+            raise RuntimeError("Configuration is locked. The deferred changes were kept.")
+
+        def validate(path):
+            if target.suffix == ".nix":
+                subprocess.run([nix_instantiate, "--parse", path], check=True,
+                               stdout=subprocess.DEVNULL)
+            else:
+                value = json.loads(path.read_bytes())
+                if not isinstance(value, dict) or not isinstance(value.get("profiles"), dict):
+                    raise ValueError("Invalid Screen Control profiles")
+
+        # Apply the saved delta to Git while retaining the last observed GUI baseline.
+        apply_delta(target, data["base"].encode("utf-8"), data["incoming"].encode("utf-8"), validate)
+        pending.unlink()
+
+
+if __name__ == "__main__":
+    action, target, baseline, nix_instantiate = sys.argv[1:]
+    if action not in {"diff", "apply"}:
+        sys.exit("Usage: noctalia-deferred diff|apply")
+    try:
+        review(action, Path(target), Path(baseline), nix_instantiate)
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
+        sys.exit(f"Noctalia: {error}")
