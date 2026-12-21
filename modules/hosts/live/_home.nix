@@ -7,8 +7,6 @@ in
    home.file.".local/bin/noctalia-caffeine-lock".enable = false;
    home.sessionVariables = {
       HYPRLAND_CHATGPT_COMMAND = "google-chrome-stable --new-window https://chatgpt.com";
-      HYPRLAND_MONITOR_MODE = "preferred";
-      HYPRLAND_MONITOR_SCALE = "auto";
    };
 
    # Seed a writable, empty keyring before greetd starts. Never replace an

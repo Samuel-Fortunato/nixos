@@ -36,8 +36,6 @@ in
          ];
          home.sessionVariables = {
             HYPRLAND_VIRTIO_WORKAROUND = "1";
-            HYPRLAND_VM_MONITOR = "Virtual-1";
-            HYPRLAND_VM_MONITOR_MODE = "1600x1200@60";
          };
       };
    };
