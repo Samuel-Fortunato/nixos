@@ -157,17 +157,7 @@
                      stateDir="''${NOCTALIA_STATE_HOME:-''${XDG_STATE_HOME:-$HOME/.local/state}}/noctalia"
 
                      ${pkgs.python3}/bin/python3 ${./restore-settings.py} \
-                       "$stateDir/settings.toml" ${
-                          lib.optionalString
-                             (config.my.noctalia.screenControl.autoToggle && config.wayland.windowManager.hyprland.enable)
-                             (
-                                lib.escapeShellArgs [
-                                   "${config.xdg.configHome}/noctalia/config.toml"
-                                   monitorName
-                                   "${pkgs.hyprland}/bin/hyprctl"
-                                ]
-                             )
-                       }
+                       "$stateDir/settings.toml"
 
                      touch "$stateDir/.setup-complete"
                   '';

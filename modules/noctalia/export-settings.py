@@ -158,24 +158,6 @@ def exclude_volatile_wallpaper_paths(settings):
                 entry.pop("path", None)
 
 
-def exclude_automatic_plugin_toggle(settings, base):
-    """Preserve declarative membership of the one automatically managed plugin."""
-    plugin = "omerfuyar/screen-control"
-    declared = tomllib.loads(base.read_text())["plugins"]["enabled"]
-    enabled = settings["plugins"]["enabled"]
-    if plugin in enabled:
-        enabled.remove(plugin)
-    if plugin in declared:
-        # Restore only this plugin's position, not the other plugins' order.
-        position = declared.index(plugin)
-        following = declared[position + 1:]
-        preceding = reversed(declared[:position])
-        next_index = next((enabled.index(item) for item in following if item in enabled), None)
-        if next_index is None:
-            next_index = next((enabled.index(item) + 1 for item in preceding if item in enabled), len(enabled))
-        enabled.insert(next_index, plugin)
-
-
 MONITOR_PLACEHOLDER = "@MONITOR@"
 
 
@@ -244,7 +226,7 @@ def normalize_widget_geometry(settings, previous):
             # are widget settings, not the reference output dimensions.
 
 
-def main(source: Path, target: Path, monitor_name: str, baseline: Path, helper: Path, auto_base=None):
+def main(source: Path, target: Path, monitor_name: str, baseline: Path, helper: Path):
     if target.name != "config.nix":
         raise ValueError("Exporter may only write config.nix")
     if not monitor_name or monitor_name == MONITOR_PLACEHOLDER:
@@ -275,8 +257,6 @@ def main(source: Path, target: Path, monitor_name: str, baseline: Path, helper: 
         raise RuntimeError("noctalia config export full produced no output")
     settings = tomllib.loads(result.stdout)
     exclude_volatile_wallpaper_paths(settings)
-    if auto_base:
-        exclude_automatic_plugin_toggle(settings, auto_base)
     settings = normalize_monitor(settings, monitor_name)
     normalize_widget_geometry(settings, read_baseline_settings(baseline))
     content = HEADER + nix_value(settings, 1) + FOOTER
@@ -303,9 +283,9 @@ def main(source: Path, target: Path, monitor_name: str, baseline: Path, helper: 
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (6, 7):
-        sys.exit("Usage: export-settings.py SETTINGS_TOML CONFIG_NIX MONITOR_NAME BASELINE HELPER [AUTO_BASE_TOML]")
+    if len(sys.argv) != 6:
+        sys.exit("Usage: export-settings.py SETTINGS_TOML CONFIG_NIX MONITOR_NAME BASELINE HELPER")
     try:
-        main(Path(sys.argv[1]).expanduser(), Path(sys.argv[2]).expanduser(), sys.argv[3], Path(sys.argv[4]), Path(sys.argv[5]), Path(sys.argv[6]) if len(sys.argv) == 7 and sys.argv[6] else None)
+        main(Path(sys.argv[1]).expanduser(), Path(sys.argv[2]).expanduser(), sys.argv[3], Path(sys.argv[4]), Path(sys.argv[5]))
     except Exception as exc:
         sys.exit(f"Noctalia export failed: {exc}")

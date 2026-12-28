@@ -65,13 +65,7 @@ let
            ${lib.escapeShellArg "${repoPath}/modules/noctalia/_settings/config.nix"} \
            ${lib.escapeShellArg monitorName} \
            ${lib.escapeShellArg "${syncDir}/config.nix"} \
-           ${./sync-state.py} \
-           ${lib.escapeShellArg (
-              if config.my.noctalia.screenControl.autoToggle && config.wayland.windowManager.hyprland.enable then
-                 "${config.xdg.configHome}/noctalia/config.toml"
-              else
-                 ""
-           )}
+           ${./sync-state.py}
       '';
    };
 in
