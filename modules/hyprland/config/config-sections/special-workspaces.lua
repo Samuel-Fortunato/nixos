@@ -75,7 +75,9 @@ hl.on("window.open_early", function(w)
 	local monitor = hl.get_active_monitor()
 	local active = hl.get_active_window()
 	if not monitor or not is_visible("E", monitor) or not matches(active, dedicated.E)
-		or workspace_name(active) ~= "special:E" then return end
+		 or workspace_name(active) ~= "special:E" then
+		return
+	end
 	local normal = hl.get_active_workspace(monitor)
 	if normal and not normal.special then
 		opening_from_explorer[w.address] = { monitor = monitor.id, workspace = normal.addressable_name }
@@ -122,7 +124,7 @@ hl.on("window.open", function(w)
 	-- external window has opened. Never switch monitors/workspaces unexpectedly.
 	local focused = hl.get_active_monitor()
 	if focused and focused.id == monitor.id and is_visible("E", monitor)
-		and workspace_name(w) == normal.addressable_name then
+		 and workspace_name(w) == normal.addressable_name then
 		hl.dispatch(hl.dsp.workspace.toggle_special("E"))
 		if w.accepts_input then hl.dispatch(hl.dsp.focus({ window = w })) end
 	end
@@ -133,6 +135,19 @@ hl.on("window.destroy", function(w)
 	opening_from_explorer[w.address] = nil
 end)
 
+-- Only intercept a close request for the dedicated explorer itself.
+function M.hide_explorer()
+	local active = hl.get_active_window()
+	local monitor = hl.get_active_monitor()
+	if not monitor or not matches(active, dedicated.E)
+		 or workspace_name(active) ~= "special:E" or not is_visible("E", monitor) then
+		return false
+	end
+
+	hl.dispatch(hl.dsp.workspace.toggle_special("E"))
+	return true
+end
+
 function M.bind(mod)
 	for _, letter in ipairs({ "W", "S", "E", "A" }) do
 		local key = letter
@@ -141,7 +156,8 @@ function M.bind(mod)
 			-- A class rule also covers applications that reuse an existing process.
 			-- Escape classes such as org.example.App before constructing a regex.
 			local pattern = "^" .. spec.class:gsub("([^%w_%-])", "\\%1") .. "$"
-			hl.window_rule({ name = "special-" .. key, match = { class = pattern }, workspace = "special:" .. key .. " silent" })
+			hl.window_rule({ name = "special-" .. key, match = { class = pattern }, workspace = "special:" ..
+			key .. " silent" })
 			hl.bind(mod .. " + " .. key, function() toggle(key) end)
 		else
 			hl.bind(mod .. " + " .. key, hl.dsp.workspace.toggle_special(key))

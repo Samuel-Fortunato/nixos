@@ -1,11 +1,17 @@
 -- Keybindings
 local prog = require("config-sections.programs")
+local specialWorkspaces = require("config-sections.special-workspaces")
 
 local mainMod = "SUPER"
 local noctalia = "noctalia msg "
 
 -- Window management
-hl.bind(mainMod .. " + Q", hl.dsp.window.close())
+hl.bind(mainMod .. " + Q", function()
+	-- Hide the persistent explorer; keep normal close behavior everywhere else.
+	if not specialWorkspaces.hide_explorer() then
+		hl.dispatch(hl.dsp.window.close())
+	end
+end)
 local shutdownHyprlandBind = hl.bind(mainMod .. " + M",
 	hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 shutdownHyprlandBind:set_enabled(false)
@@ -80,7 +86,7 @@ hl.bind(mainMod .. " + SHIFT + apostrophe",
 	hl.dsp.window.move({ workspace = "emptym" }))
 
 -- Dedicated apps and generic scratchpad share the same movement convention.
-require("config-sections.special-workspaces").bind(mainMod)
+specialWorkspaces.bind(mainMod)
 hl.bind(mainMod .. "+UP", hl.dsp.window.move({ workspace = "special:A", follow = false }))
 hl.bind(mainMod .. "+DOWN", hl.dsp.window.move({ workspace = "+0" }))
 
