@@ -1,6 +1,15 @@
 {
    flake.modules.homeManager.chrome = { pkgs, ... }: {
       home.packages = [ pkgs.google-chrome ];
+
+      # External URL and HTML launches should get their own browser window.
+      # Retain Chrome's upstream desktop ID, metadata and desktop actions.
+      xdg.dataFile."applications/google-chrome.desktop".source =
+         pkgs.runCommand "google-chrome-new-window.desktop" { } ''
+            sed 's/^\(Exec=.*\) %U$/\1 --new-window %U/' \
+               ${pkgs.google-chrome}/share/applications/google-chrome.desktop > "$out"
+            grep -q '^Exec=.* --new-window %U$' "$out"
+         '';
    };
 
    flake.modules.homeManager.chrome-web-theme =
