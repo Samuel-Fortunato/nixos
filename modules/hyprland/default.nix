@@ -83,6 +83,9 @@
                recursive = true;
             };
 
+            # The Noctalia layout module can append a profile-derived startup rule.
+            "hypr/config-sections/monitors.lua".text = builtins.readFile ./monitors.lua;
+
             "uwsm/env".source = "${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh";
 
             "xdg-desktop-portal-termfilechooser/config".text = ''
