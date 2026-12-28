@@ -1,12 +1,18 @@
 """Regression tests for resolution-independent widget synchronization."""
 import copy
+import errno
+import json
+import os
+import subprocess
+import tempfile
+from types import SimpleNamespace
 from pathlib import Path
 import runpy
 import unittest
+from unittest.mock import patch
 
-normalize = runpy.run_path(
-    str(Path(__file__).with_name("export-settings.py"))
-)["normalize_widget_geometry"]
+exporter = runpy.run_path(str(Path(__file__).with_name("export-settings.py")))
+normalize = exporter["normalize_widget_geometry"]
 
 
 def snapshot(width=3840.0, height=2160.0, x=1920.0, y=1723.2):
@@ -71,6 +77,53 @@ class GeometryTests(unittest.TestCase):
         reference = copy.deepcopy(self.previous)
         normalize(snapshot(1920, 1080, 960, 861.6), self.previous)
         self.assertEqual(self.previous, reference)
+
+
+class LockedExportTests(unittest.TestCase):
+    def test_locked_checkout_defers_snapshot(self):
+        # Model a read-only checkout without touching the actual lock or repository.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            repo = root / "repo"
+            repo.mkdir()
+            target = repo / "config.nix"
+            baseline = root / "config.nix"
+            source = root / "settings.toml"
+            previous = b"# first\n# second\n# third\n{}\n"
+            target.write_bytes(previous)
+            baseline.write_bytes(previous)
+            source.write_text("[theme]\nmode = \"dark\"\n")
+            real_mkstemp = tempfile.mkstemp
+            real_statvfs = os.statvfs
+
+            def checked_mkstemp(*args, **kwargs):
+                if kwargs.get("dir") is not None and Path(kwargs["dir"]) == repo:
+                    raise OSError(errno.EROFS, "Read-only file system")
+                return real_mkstemp(*args, **kwargs)
+
+            def locked_statvfs(path):
+                if Path(path) == repo:
+                    return SimpleNamespace(f_flag=os.ST_RDONLY)
+                return real_statvfs(path)
+
+            def command(args, **kwargs):
+                if args[:3] == ["noctalia", "config", "export"]:
+                    return subprocess.CompletedProcess(args, 0, stdout=source.read_text())
+                if "--eval" in args:
+                    return subprocess.CompletedProcess(args, 0, stdout="{}")
+                return subprocess.CompletedProcess(args, 0)
+
+            helper = Path(__file__).with_name("sync-state.py")
+            with patch.object(tempfile, "mkstemp", side_effect=checked_mkstemp), \
+                    patch.object(os, "statvfs", side_effect=locked_statvfs), \
+                    patch.object(subprocess, "run", side_effect=command):
+                exporter["main"](source, target, "Internal", baseline, helper)
+
+            self.assertEqual(target.read_bytes(), previous)
+            self.assertEqual(baseline.read_bytes(), previous)
+            pending = json.loads(baseline.with_name("config.nix.pending.json").read_text())
+            self.assertEqual(pending["base"], previous.decode())
+            self.assertIn('"mode" = "dark"', pending["incoming"])
 
 
 if __name__ == "__main__":

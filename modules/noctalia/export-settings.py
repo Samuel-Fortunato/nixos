@@ -261,8 +261,9 @@ def main(source: Path, target: Path, monitor_name: str, baseline: Path, helper: 
     normalize_widget_geometry(settings, read_baseline_settings(baseline))
     content = HEADER + nix_value(settings, 1) + FOOTER
 
-    # Format and validate the snapshot before replacing the generated file.
-    fd, name = tempfile.mkstemp(prefix=".noctalia-config-", suffix=".nix", dir=target.parent)
+    # Prepare the snapshot outside the checkout: the timed configuration lock
+    # may make it read-only. The sync helper can then retain the deferred delta.
+    fd, name = tempfile.mkstemp(prefix="noctalia-config-", suffix=".nix")
     tmp = Path(name)
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
