@@ -214,13 +214,7 @@ let
          };
          "shortcuts" = [
             {
-               "type" = "wifi";
-            }
-            {
                "type" = "caffeine";
-            }
-            {
-               "type" = "mic_mute";
             }
             {
                "type" = "bluetooth";
