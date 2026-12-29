@@ -26,6 +26,7 @@ in
             };
          }
          modules.nixos.razer
+         modules.nixos.ua-vpn
       ];
 
       homeModule = {
@@ -54,6 +55,7 @@ in
             razer
             desktop-commander
             stayfree
+            ua-vpn
          ];
          my.desktop-commander.autoStart = true;
          my.noctalia = {
