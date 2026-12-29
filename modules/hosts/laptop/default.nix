@@ -18,6 +18,7 @@ in
          inputs.umbriel.nixosModules.default
          modules.nixos.desktop
          modules.nixos.customization-lock
+         modules.nixos.chrome-stayfree
          {
             my.customizationLock = {
                enable = true;

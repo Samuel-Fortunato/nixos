@@ -1,4 +1,14 @@
 {
+   flake.modules.nixos.chrome-stayfree = { ... }: {
+      # Enforce StayFree without changing other extensions or browsing modes.
+      environment.etc."opt/chrome/policies/managed/stayfree.json".text = builtins.toJSON {
+         ExtensionSettings."elfaihghhjjoknimpccccmkioofjjfkf" = {
+            installation_mode = "force_installed";
+            update_url = "https://clients2.google.com/service/update2/crx";
+         };
+      };
+   };
+
    flake.modules.homeManager.chrome = { pkgs, ... }: {
       home.packages = [ pkgs.google-chrome ];
 
