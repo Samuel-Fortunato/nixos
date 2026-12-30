@@ -18,8 +18,45 @@ shutdownHyprlandBind:set_enabled(false)
 
 hl.bind(mainMod .. " + D", hl.dsp.window.float())
 hl.bind(mainMod .. " + SHIFT + D", hl.dsp.window.pin())
-hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "maximized" }))
-hl.bind(mainMod .. " + X", hl.dsp.layout("togglesplit"))
+-- Workspaces 1–4 use scrolling during the daily trial (see workspace rules).
+-- Keep existing maximization/split shortcuts for dwindle and floating windows.
+local function scrolling_tiled()
+	local win = hl.get_active_window()
+	local ws = win and win.workspace
+	return win and not win.floating and ws and not ws.special
+		and ws.id and ws.id >= 1 and ws.id <= 4
+end
+
+hl.bind(mainMod .. " + F", function()
+	if scrolling_tiled() then
+		hl.dispatch(hl.dsp.layout("colresize +conf"))
+	else
+		hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized" }))
+	end
+end)
+hl.bind(mainMod .. " + X", function()
+	if scrolling_tiled() then
+		hl.dispatch(hl.dsp.layout("consume_or_expel next"))
+	else
+		hl.dispatch(hl.dsp.layout("togglesplit"))
+	end
+end)
+hl.bind(mainMod .. " + SHIFT + X", function()
+	if scrolling_tiled() then
+		hl.dispatch(hl.dsp.layout("consume_or_expel prev"))
+	end
+end)
+-- Move entire columns without changing the existing individual-window moves.
+hl.bind(mainMod .. " + ALT + h", function()
+	if scrolling_tiled() then
+		hl.dispatch(hl.dsp.layout("swapcol l"))
+	end
+end)
+hl.bind(mainMod .. " + ALT + l", function()
+	if scrolling_tiled() then
+		hl.dispatch(hl.dsp.layout("swapcol r"))
+	end
+end)
 hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 hl.bind(mainMod .. " + CTRL + F",
 	hl.dsp.window.fullscreen_state({

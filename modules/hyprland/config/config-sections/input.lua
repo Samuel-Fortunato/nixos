@@ -27,6 +27,13 @@ hl.gesture({
 	action = "workspace"
 })
 
+-- Scroll the tape without changing the existing three-finger workspace gesture.
+hl.gesture({
+	fingers = 4,
+	direction = "horizontal",
+	action = "scroll_move"
+})
+
 -- Laptop touchpad: override pointer sensitivity
 -- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Devices/ for more
 hl.device({

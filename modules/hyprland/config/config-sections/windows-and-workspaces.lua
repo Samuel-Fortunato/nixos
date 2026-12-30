@@ -58,6 +58,11 @@ hl.layer_rule({
 	blur_popups = true,
 })
 
+-- Daily scrolling trial: keep other workspaces (including special ones) on dwindle.
+for i = 1, 4 do
+	hl.workspace_rule({ workspace = tostring(i), layout = "scrolling" })
+end
+
 -- Extra gaps for special workspaces
 hl.workspace_rule({
 	workspace = "s[true]",
