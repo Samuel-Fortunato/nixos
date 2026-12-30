@@ -17,6 +17,7 @@ in
       extraModules = [
          inputs.umbriel.nixosModules.default
          modules.nixos.desktop
+         modules.nixos.printing
          modules.nixos.customization-lock
          modules.nixos.chrome-stayfree
          {
@@ -33,6 +34,7 @@ in
          imports = with modules.homeManager; [
             common
             desktop
+            printing
             chrome-web-theme
             chatgpt
             spotify
